@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css">
+<script>window.__noShell=1</script></head>
+<body><div class="pay" style="margin-top:28px">
+  <div style="display:flex;justify-content:flex-end"><div class="lang"><button class="on">ES</button><button>EN</button></div></div>
+  <div class="card">
+    <span class="brandmark" style="background:var(--acc);color:#fff;width:56px;height:56px;font-size:18px;margin-bottom:6px">RC</span>
+    <h2>Rivera Construction</h2>
+    <small>Factura F-0142 · Familia Ortiz</small>
+    <div class="big" style="margin:12px 0 4px">$4,993.15</div><small>Vence 2026-12-20</small>
+  </div>
+  <div class="stack">
+    <button type="button" class="block">Pagar con tarjeta</button>
+    <a class="btn ghost block" style="min-height:46px;font-size:16px">Pagar con PayPal</a>
+    <div class="card"><b>ATH Móvil</b><small>Envía $4,993.15 a /riveraconst e indica el número F-0142.</small></div>
+    <small class="mut">Si pagas por PayPal o ATH Móvil, avisa a Rivera Construction para que registre tu pago.</small>
+  </div>
+</div>
+<script>
+const fonts=[400,500,600,700].map(w=>`@font-face{font-family:"Poppins";font-weight:${w};src:url(../assets/fonts/poppins-latin-${w}-normal.woff2) format("woff2")}`).join('');
+document.head.insertAdjacentHTML('beforeend',`<style>${fonts}</style>`);
+</script></body></html>

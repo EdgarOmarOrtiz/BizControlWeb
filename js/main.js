@@ -1,79 +1,56 @@
 /* =========================================================
    BizControl — Portal de venta
+   La configuración (planes, precios, contacto) está en js/config.js
    ========================================================= */
 (() => {
   "use strict";
 
+  const CFG = window.BIZ_CONFIG || {};
+  const PLANS = CFG.plans || [];
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const money = (n) =>
-    "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* ---------- Catálogo de planes (edita aquí precios y funciones) ---------- */
-  const PLANS = [
-    {
-      id: "basico", name: "Básico", icon: "B", grad: "linear-gradient(135deg,#64d2ff,#0071e3)",
-      desc: "Para emprendedores que están empezando.",
-      monthly: 9.99, yearly: 99, users: 1,
-      features: ["1 usuario", "1 sucursal", "Punto de venta", "Inventario hasta 500 productos", "Reportes básicos"],
-    },
-    {
-      id: "pro", name: "Pro", icon: "P", grad: "linear-gradient(135deg,#2997ff,#bf5af2)",
-      desc: "Para negocios en crecimiento que quieren más.", featured: true, trial: true,
-      monthly: 24.99, yearly: 249, users: 5,
-      features: ["5 usuarios", "Hasta 3 sucursales", "Inventario ilimitado", "Facturación electrónica", "Reportes avanzados", "Soporte prioritario"],
-    },
-    {
-      id: "empresa", name: "Empresa", icon: "E", grad: "linear-gradient(135deg,#ff9f0a,#ff375f)",
-      desc: "Para operaciones con múltiples sucursales.",
-      monthly: 59.99, yearly: 599, users: 20,
-      features: ["20 usuarios", "Sucursales ilimitadas", "API e integraciones", "Roles y permisos avanzados", "Migración asistida", "Gerente de cuenta dedicado"],
-    },
-  ];
-
+  // Funciones de la app (todas incluidas en todos los planes)
   const COMPARE = [
+    { group: "Licencia" },
+    { f: "Dispositivos", v: PLANS.map((p) => String(p.devices)) },
     { group: "Ventas" },
-    { f: "Punto de venta (web y móvil)", v: [1, 1, 1] },
-    { f: "Modo sin conexión", v: [1, 1, 1] },
-    { f: "Pagos mixtos y propinas", v: [0, 1, 1] },
-    { f: "Tienda en línea", v: ["Complemento", "Complemento", 1] },
-    { group: "Inventario" },
-    { f: "Productos", v: ["500", "Ilimitados", "Ilimitados"] },
-    { f: "Sucursales / almacenes", v: ["1", "3", "Ilimitadas"] },
-    { f: "Alertas de stock bajo", v: [1, 1, 1] },
-    { f: "Lotes, series y caducidades", v: [0, 1, 1] },
-    { group: "Facturación y reportes" },
-    { f: "Facturación electrónica", v: [0, 1, 1] },
-    { f: "Cobros recurrentes", v: [0, 1, 1] },
-    { f: "Reportes", v: ["Básicos", "Avanzados", "Avanzados + personalizados"] },
-    { f: "Exportar a Excel / CSV", v: [1, 1, 1] },
-    { group: "Equipo y soporte" },
-    { f: "Usuarios incluidos", v: ["1", "5", "20"] },
-    { f: "Roles y permisos", v: [0, "Estándar", "Avanzados"] },
-    { f: "API e integraciones", v: [0, 0, 1] },
-    { f: "Soporte", v: ["Chat y correo", "Prioritario", "Gerente dedicado"] },
+    { f: "Cotizaciones por horas o precio fijo", all: 1 },
+    { f: "PDF personalizable con tu logo", all: 1 },
+    { f: "Directorio de clientes con historial", all: 1 },
+    { group: "Operación" },
+    { f: "Tablero de proyectos en 4 pasos", all: 1 },
+    { f: "Calendario por día, semana o mes", all: 1 },
+    { f: "Minutas y fotos por trabajo", all: 1 },
+    { f: "Equipo con acceso propio", all: 1 },
+    { f: "Inventario con foto y descuento de stock", all: 1 },
+    { group: "Dinero" },
+    { f: "Facturas con enlace de pago", all: 1 },
+    { f: "ATH Móvil, PayPal y tarjeta (Stripe)", all: 1 },
+    { f: "Finanzas, ProfitScore e informe PDF", all: 1 },
+    { f: "Exportación CSV / JSON", all: 1 },
+    { group: "General" },
+    { f: "Español e inglés", all: 1 },
+    { f: "Instalable en iPhone, iPad y Android", all: 1 },
   ];
 
-  const ADDONS = {
-    ecommerce: { name: "Tienda en línea", monthly: 12, yearly: 120 },
-    hardware: { name: "Kit de hardware POS", once: 249 },
-  };
-  const USER_PRICE = { monthly: 4, yearly: 40 };
+  const state = { cycle: "monthly", plan: (PLANS.find((p) => p.featured) || PLANS[0] || {}).code, step: 1, customer: {} };
+  const priceOf = (p, c = state.cycle) => (c === "monthly" ? p.month : p.year);
+  const perOf = (c = state.cycle) => (c === "monthly" ? "/mes" : "/año");
 
-  /* ---------- Estado ---------- */
-  const state = {
-    cycle: "monthly",
-    plan: "pro",
-    users: 0,
-    addons: new Set(),
-    trial: false,
-    step: 1,
-    customer: {},
-  };
-
-  /* ---------- Año footer ---------- */
   $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- Enlaces de contacto / login ---------- */
+  const contactUrl = () => {
+    const msg = "Hola, me interesa BizControl para mi empresa.";
+    if (CFG.salesWhatsapp) return `https://wa.me/${CFG.salesWhatsapp}?text=${encodeURIComponent(msg)}`;
+    return `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("BizControl")}&body=${encodeURIComponent(msg)}`;
+  };
+  $$("[data-contact]").forEach((a) => { a.href = contactUrl(); if (CFG.salesWhatsapp) { a.target = "_blank"; a.rel = "noopener"; } });
+  $$("[data-login]").forEach((a) => { if (CFG.appUrl) a.href = CFG.appUrl.replace(/\/$/, "") + "/login"; else a.remove(); });
 
   /* ---------- Menú móvil ---------- */
   const nav = $(".globalnav");
@@ -82,62 +59,38 @@
     e.currentTarget.setAttribute("aria-expanded", open);
     document.body.classList.toggle("no-scroll", open);
   });
-  $$("#mobileMenu a").forEach((a) =>
-    a.addEventListener("click", () => {
-      nav.classList.remove("is-open");
-      document.body.classList.remove("no-scroll");
-    })
-  );
+  $$("#mobileMenu a").forEach((a) => a.addEventListener("click", () => { nav.classList.remove("is-open"); document.body.classList.remove("no-scroll"); }));
 
-  /* ---------- Localnav: tema claro/oscuro según sección ---------- */
+  /* ---------- Localnav claro/oscuro ---------- */
   const localnav = $("#localnav");
   const sections = $$("main > section, main > .ribbon");
   const updateLocalnav = () => {
     const y = localnav.getBoundingClientRect().bottom;
-    const current = sections.find((s) => {
-      const r = s.getBoundingClientRect();
-      return r.top <= y && r.bottom > y;
-    });
-    const light = current && (current.classList.contains("section--light") || current.classList.contains("section--gray"));
-    localnav.classList.toggle("is-light", !!light);
+    const cur = sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    localnav.classList.toggle("is-light", !!cur && (cur.classList.contains("section--light") || cur.classList.contains("section--gray")));
   };
 
-  /* ---------- Reveal on scroll ---------- */
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          en.target.classList.add("is-in");
-          io.unobserve(en.target);
-        }
-      });
-    },
-    { threshold: 0.15, rootMargin: "0px 0px -5% 0px" }
-  );
-  const observeReveals = () => $$(".reveal:not(.is-in), .sticky-story, .invoice").forEach((el) => io.observe(el));
+  /* ---------- Reveal ---------- */
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+  }), { threshold: 0.15, rootMargin: "0px 0px -5% 0px" });
+  $$(".reveal").forEach((el) => io.observe(el));
 
-  /* ---------- Contadores animados ---------- */
+  /* ---------- Contadores ---------- */
   const animateCount = (el) => {
-    const target = +el.dataset.count;
-    const pre = el.dataset.prefix || "";
-    const suf = el.dataset.suffix || "";
+    const target = +el.dataset.count, pre = el.dataset.prefix || "", suf = el.dataset.suffix || "";
     if (reduceMotion) { el.textContent = pre + target.toLocaleString("en-US") + suf; return; }
-    const dur = 1600;
-    const t0 = performance.now();
+    const t0 = performance.now(), dur = 1600;
     const tick = (t) => {
       const p = Math.min(1, (t - t0) / dur);
-      const e = 1 - Math.pow(1 - p, 3);
-      el.textContent = pre + Math.round(target * e).toLocaleString("en-US") + suf;
+      el.textContent = pre + Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US") + suf;
       if (p < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   };
-  const countIO = new IntersectionObserver(
-    (entries) => entries.forEach((en) => {
-      if (en.isIntersecting) { animateCount(en.target); countIO.unobserve(en.target); }
-    }),
-    { threshold: 0.5 }
-  );
+  const countIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { animateCount(en.target); countIO.unobserve(en.target); }
+  }), { threshold: 0.5 });
   $$("[data-count]").forEach((el) => countIO.observe(el));
 
   /* ---------- Parallax hero ---------- */
@@ -148,21 +101,15 @@
     if (y > window.innerHeight * 1.5) return;
     parallaxEls.forEach((el) => {
       const s = parseFloat(el.dataset.speed);
-      el.style.transform = `translate3d(0, ${y * s * -1}px, 0)` + (el.classList.contains("device--laptop") ? ` scale(${1 + Math.min(y, 500) / 5000})` : "");
+      el.style.transform = `translate3d(0, ${-y * s}px, 0)` + (el.classList.contains("device--laptop") ? ` scale(${1 + Math.min(y, 500) / 5000})` : "");
     });
   };
 
-  /* ---------- Galería con autoplay ---------- */
-  const gallery = $("#gallery");
-  const cards = $$(".card-hl", gallery);
-  const dotsWrap = $("#galleryDots");
-  const playBtn = $("#galleryPlay");
-  let gIndex = 0;
-  let gTimer = null;
-  let gPlaying = !reduceMotion;
+  /* ---------- Galería ---------- */
+  const gallery = $("#gallery"), cards = $$(".card-hl", gallery), dotsWrap = $("#galleryDots"), playBtn = $("#galleryPlay");
   const G_DUR = 5000;
+  let gIndex = 0, gTimer = null, gPlaying = !reduceMotion;
   dotsWrap.style.setProperty("--dur", G_DUR + "ms");
-
   cards.forEach((_, i) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", `Ir a destacado ${i + 1}`);
@@ -170,46 +117,28 @@
     dotsWrap.appendChild(b);
   });
   const dots = $$("button", dotsWrap);
-
-  const setActiveDot = (i) => {
-    dots.forEach((d, k) => {
-      d.classList.remove("is-on");
-      if (k === i) { void d.offsetWidth; d.classList.add("is-on"); }
-    });
-  };
+  const setActiveDot = (i) => dots.forEach((d, k) => { d.classList.remove("is-on"); if (k === i) { void d.offsetWidth; d.classList.add("is-on"); } });
   const goTo = (i) => {
     gIndex = (i + cards.length) % cards.length;
-    const card = cards[gIndex];
-    const left = card.offsetLeft - (gallery.clientWidth - card.clientWidth) / 2;
-    gallery.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
+    const c = cards[gIndex];
+    gallery.scrollTo({ left: c.offsetLeft - (gallery.clientWidth - c.clientWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
     setActiveDot(gIndex);
   };
-  const restartTimer = () => {
-    clearInterval(gTimer);
-    if (gPlaying) gTimer = setInterval(() => goTo(gIndex + 1), G_DUR);
-  };
-  playBtn.addEventListener("click", () => {
-    gPlaying = !gPlaying;
+  const restartTimer = () => { clearInterval(gTimer); if (gPlaying) gTimer = setInterval(() => goTo(gIndex + 1), G_DUR); };
+  const syncPlay = () => {
     playBtn.classList.toggle("is-paused", !gPlaying);
     gallery.classList.toggle("is-paused", !gPlaying);
     playBtn.setAttribute("aria-label", gPlaying ? "Pausar" : "Reproducir");
-    if (gPlaying) goTo(gIndex + 1);
-    restartTimer();
-  });
-  playBtn.classList.toggle("is-paused", !gPlaying);
-  gallery.classList.toggle("is-paused", !gPlaying);
-
-  // Sincroniza el punto activo si el usuario desliza manualmente
+  };
+  playBtn.addEventListener("click", () => { gPlaying = !gPlaying; syncPlay(); if (gPlaying) goTo(gIndex + 1); restartTimer(); });
+  syncPlay();
   let scrollEndT;
   gallery.addEventListener("scroll", () => {
     clearTimeout(scrollEndT);
     scrollEndT = setTimeout(() => {
       const center = gallery.scrollLeft + gallery.clientWidth / 2;
       let best = 0, bestD = Infinity;
-      cards.forEach((c, i) => {
-        const d = Math.abs(c.offsetLeft + c.clientWidth / 2 - center);
-        if (d < bestD) { bestD = d; best = i; }
-      });
+      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.clientWidth / 2 - center); if (d < bestD) { bestD = d; best = i; } });
       if (best !== gIndex) { gIndex = best; setActiveDot(gIndex); restartTimer(); }
     }, 120);
   }, { passive: true });
@@ -217,163 +146,84 @@
     if (e.key === "ArrowRight") { goTo(gIndex + 1); restartTimer(); }
     if (e.key === "ArrowLeft") { goTo(gIndex - 1); restartTimer(); }
   });
+  new IntersectionObserver(([en]) => { if (en.isIntersecting) { setActiveDot(gIndex); restartTimer(); } else clearInterval(gTimer); }, { threshold: 0.4 }).observe(gallery);
 
-  // Solo corre el autoplay cuando la galería está visible
-  new IntersectionObserver(([en]) => {
-    if (en.isIntersecting) { setActiveDot(gIndex); restartTimer(); }
-    else clearInterval(gTimer);
-  }, { threshold: 0.4 }).observe(gallery);
-
-  /* ---------- Sticky story (inventario) ---------- */
-  const story = $("#stickyStory");
-  const steps = $$(".step", story);
-  const stepIO = new IntersectionObserver(
-    (entries) => entries.forEach((en) => {
-      if (en.isIntersecting) {
-        steps.forEach((s) => s.classList.toggle("is-active", s === en.target));
-        story.dataset.active = en.target.dataset.step;
-      }
-    }),
-    { rootMargin: "-45% 0px -45% 0px" }
-  );
+  /* ---------- Historia de proyectos (4 pasos) ---------- */
+  const story = $("#stickyStory"), steps = $$(".step", story), flow = $$("[data-flow]", story);
+  const setStep = (n) => {
+    steps.forEach((s) => s.classList.toggle("is-active", +s.dataset.step === n));
+    flow.forEach((f) => { const k = +f.dataset.flow; f.classList.toggle("is-done", k < n); f.classList.toggle("is-now", k === n); });
+  };
+  const stepIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) setStep(+en.target.dataset.step);
+  }), { rootMargin: "-45% 0px -45% 0px" });
   steps.forEach((s) => stepIO.observe(s));
-  steps[0].classList.add("is-active");
-
-  /* ---------- Gráfica de reportes ---------- */
-  const MONTHS = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-  const DATASETS = [
-    [42, 48, 55, 51, 63, 70, 68, 77, 82, 88, 94, 100],
-    [30, 34, 38, 36, 44, 47, 50, 52, 58, 61, 66, 74],
-  ];
-  const barsEl = $("#bars");
-  barsEl.innerHTML = MONTHS.map((m) => `<div class="bar"><i></i><small>${m}</small></div>`).join("");
-  const barEls = $$(".bar i", barsEl);
-  const setBars = (k) => barEls.forEach((b, i) => (b.style.height = `calc(${DATASETS[k][i]}% - 24px)`));
-  new IntersectionObserver(([en], obs) => {
-    if (en.isIntersecting) { setBars(0); obs.disconnect(); }
-  }, { threshold: 0.3 }).observe(barsEl);
-  $$("#seg button").forEach((b) =>
-    b.addEventListener("click", () => {
-      $$("#seg button").forEach((x) => x.classList.toggle("is-on", x === b));
-      setBars(+b.dataset.set);
-    })
-  );
+  setStep(0);
 
   /* ---------- Planes ---------- */
   const plansEl = $("#plans");
   const renderPlans = () => {
     plansEl.innerHTML = PLANS.map((p) => {
-      const price = state.cycle === "monthly" ? p.monthly : p.yearly;
-      const per = state.cycle === "monthly" ? "/mes" : "/año";
-      const note = state.cycle === "yearly"
-        ? `Equivale a ${money(+(p.yearly / 12).toFixed(2))}/mes`
-        : `o ${money(p.yearly)}/año`;
+      const note = state.cycle === "yearly" ? `Equivale a ${money(+(p.year / 12).toFixed(2))}/mes` : `o ${money(p.year)}/año`;
       return `
-        <article class="plan reveal is-in ${p.featured ? "plan--featured" : ""}">
+        <article class="plan ${p.featured ? "plan--featured" : ""}">
           ${p.featured ? '<span class="plan__badge">Más popular</span>' : ""}
-          <div class="plan__icon" style="--g:${p.grad}">${p.icon}</div>
-          <h3>${p.name}</h3>
-          <p class="plan__desc">${p.desc}</p>
-          <p class="plan__price">${money(price)}<small>${per}</small></p>
+          <div class="plan__icon" style="--g:${p.grad}">${esc(p.icon)}</div>
+          <h3>${esc(p.name)}</h3>
+          <p class="plan__desc">${esc(p.desc)}</p>
+          <p class="plan__price">${money(priceOf(p))}<small>${perOf()}</small></p>
           <p class="plan__note">${note}</p>
-          <ul>${p.features.map((f) => `<li>${f}</li>`).join("")}</ul>
-          <button class="btn" data-buy-plan="${p.id}">Comprar</button>
-          ${p.trial ? `<a href="#" class="plan__trial" data-trial-plan="${p.id}">Prueba gratis 30 días ›</a>` : '<span class="plan__trial" aria-hidden="true">&nbsp;</span>'}
+          <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+          <button class="btn" data-buy-plan="${esc(p.code)}">Comprar</button>
         </article>`;
     }).join("");
   };
   renderPlans();
+  $$(".billing-toggle button").forEach((b) => b.addEventListener("click", () => {
+    state.cycle = b.dataset.cycle;
+    $$(".billing-toggle button").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
+    renderPlans();
+  }));
 
-  $$(".billing-toggle button").forEach((b) =>
-    b.addEventListener("click", () => {
-      state.cycle = b.dataset.cycle;
-      $$(".billing-toggle button").forEach((x) => {
-        x.classList.toggle("is-on", x === b);
-        x.setAttribute("aria-checked", x === b);
-      });
-      renderPlans();
-    })
-  );
-
-  /* ---------- Tabla comparativa ---------- */
-  const cell = (v) =>
-    v === 1 ? '<span class="yes" aria-label="Incluido">✓</span>'
-    : v === 0 ? '<span class="no" aria-label="No incluido">—</span>'
-    : v;
+  /* ---------- Comparar ---------- */
+  const cell = (v) => (v === 1 ? '<span class="yes" aria-label="Incluido">✓</span>' : v === 0 ? '<span class="no" aria-label="No incluido">—</span>' : esc(v));
   $("#compare").innerHTML = `
     <table>
-      <thead><tr><th></th>${PLANS.map((p) => `<th>${p.name}<small>${money(p.monthly)}/mes</small></th>`).join("")}</tr></thead>
+      <thead><tr><th></th>${PLANS.map((p) => `<th>${esc(p.name)}<small>${money(p.month)}/mes</small></th>`).join("")}</tr></thead>
       <tbody>
         ${COMPARE.map((r) => r.group
-          ? `<tr class="group"><td colspan="4">${r.group}</td></tr>`
-          : `<tr><td>${r.f}</td>${r.v.map((v) => `<td>${cell(v)}</td>`).join("")}</tr>`).join("")}
-        <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${p.id}">Comprar</button></td>`).join("")}</tr>
+          ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
+          : `<tr><td>${r.f}</td>${(r.v || PLANS.map(() => r.all)).map((v) => `<td>${cell(v)}</td>`).join("")}</tr>`).join("")}
+        <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${esc(p.code)}">Comprar</button></td>`).join("")}</tr>
       </tbody>
     </table>`;
 
   /* =========================================================
-     Checkout
+     Checkout (solicitud de cuenta)
      ========================================================= */
-  const co = $("#checkout");
-  const coPlans = $("#coPlans");
-  const coNext = $("#coNext");
-  const coBack = $("#coBack");
-  const coFooter = $("#coFooter");
+  const co = $("#checkout"), coNext = $("#coNext"), coBack = $("#coBack"), coFooter = $("#coFooter");
   let lastFocus = null;
 
-  coPlans.innerHTML = PLANS.map((p) => `
+  $("#coPlans").innerHTML = PLANS.map((p) => `
     <label class="co-opt">
-      <input type="radio" name="coPlan" value="${p.id}" />
+      <input type="radio" name="coPlan" value="${esc(p.code)}" />
       <span>
-        <span class="row"><b>BizControl ${p.name}</b><b class="co-plan-price" data-plan="${p.id}"></b></span>
-        <small>${p.desc} Incluye ${p.users} usuario${p.users > 1 ? "s" : ""}.</small>
+        <span class="row"><b>BizControl ${esc(p.name)}</b><b class="co-plan-price" data-plan="${esc(p.code)}"></b></span>
+        <small>${esc(p.desc)} ${p.devices} dispositivo${p.devices > 1 ? "s" : ""}.</small>
       </span>
     </label>`).join("");
 
-  const calc = () => {
-    const plan = PLANS.find((p) => p.id === state.plan);
-    const c = state.cycle;
-    const lines = [];
-    lines.push([`BizControl ${plan.name} (${c === "monthly" ? "mensual" : "anual"})`, c === "monthly" ? plan.monthly : plan.yearly]);
-    if (state.users) lines.push([`${state.users} usuario${state.users > 1 ? "s" : ""} adicional${state.users > 1 ? "es" : ""}`, state.users * USER_PRICE[c]]);
-    let once = 0;
-    state.addons.forEach((id) => {
-      const a = ADDONS[id];
-      if (a.once) { once += a.once; lines.push([`${a.name} (pago único)`, a.once]); }
-      else lines.push([a.name, a[c]]);
-    });
-    const recurring = lines.reduce((s, l) => s + l[1], 0) - once;
-    const dueToday = state.trial ? once : recurring + once;
-    return { plan, lines, recurring: +recurring.toFixed(2), once, dueToday: +dueToday.toFixed(2) };
-  };
-
+  const curPlan = () => PLANS.find((p) => p.code === state.plan) || PLANS[0];
   const updateSummary = () => {
-    const r = calc();
-    const per = state.cycle === "monthly" ? "/mes" : "/año";
-    $$(".co-plan-price").forEach((el) => {
-      const p = PLANS.find((x) => x.id === el.dataset.plan);
-      el.textContent = money(state.cycle === "monthly" ? p.monthly : p.yearly) + per;
-    });
-    if (state.trial) {
-      $("#coSummaryLabel").textContent = "Hoy pagas";
-      $("#coTotal").textContent = money(r.dueToday);
-      $("#coTotalSub").textContent = `Después de 30 días: ${money(r.recurring)}${per}`;
-    } else {
-      $("#coSummaryLabel").textContent = "Total";
-      $("#coTotal").textContent = money(r.recurring) + per;
-      $("#coTotalSub").textContent = r.once ? `+ ${money(r.once)} pago único` : "";
-    }
-    $("#usersOut").textContent = state.users;
-    $("#usersMinus").disabled = state.users === 0;
-    return r;
+    $$(".co-plan-price").forEach((el) => { el.textContent = money(priceOf(PLANS.find((x) => x.code === el.dataset.plan))) + perOf(); });
+    const p = curPlan();
+    $("#coTotal").textContent = money(priceOf(p)) + perOf();
+    $("#coTotalSub").textContent = state.cycle === "yearly" ? `Ahorras ${money(p.month * 12 - p.year)} al año` : "IVU no incluido";
   };
-
   const syncInputs = () => {
     $$('input[name="coPlan"]').forEach((i) => (i.checked = i.value === state.plan));
     $$('input[name="coCycle"]').forEach((i) => (i.checked = i.value === state.cycle));
-    $$('input[name="addon"]').forEach((i) => (i.checked = state.addons.has(i.value)));
   };
-
   const goStep = (n) => {
     state.step = n;
     $$(".co-step").forEach((s) => s.classList.toggle("is-on", +s.dataset.coStep === n));
@@ -381,65 +231,47 @@
     coBack.hidden = n === 1 || n === 4;
     coFooter.hidden = n === 4;
     $(".checkout__steps").style.visibility = n === 4 ? "hidden" : "visible";
-    coNext.textContent = n === 3 ? (state.trial ? "Iniciar prueba gratis" : "Confirmar compra") : "Continuar";
+    coNext.textContent = n === 3 ? "Solicitar mi cuenta" : "Continuar";
     if (n === 3) renderReview();
     const first = $(`.co-step[data-co-step="${n}"] input, .co-step[data-co-step="${n}"] button`);
     first && first.focus({ preventScroll: true });
   };
-
-  const openCheckout = ({ plan, trial = false } = {}) => {
+  const openCheckout = (plan) => {
     if (plan) state.plan = plan;
-    state.trial = trial;
-    if (trial) state.plan = "pro";
     lastFocus = document.activeElement;
-    syncInputs();
-    updateSummary();
-    goStep(1);
-    co.classList.add("is-open");
-    co.setAttribute("aria-hidden", "false");
+    syncInputs(); updateSummary(); goStep(1);
+    co.classList.add("is-open"); co.setAttribute("aria-hidden", "false");
     document.body.classList.add("no-scroll");
   };
   const closeCheckout = () => {
-    co.classList.remove("is-open");
-    co.setAttribute("aria-hidden", "true");
+    co.classList.remove("is-open"); co.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
-    if (state.step === 4) {
-      state.users = 0; state.addons.clear(); $("#coForm2").reset();
-    }
+    if (state.step === 4) $("#coForm2").reset();
     lastFocus && lastFocus.focus && lastFocus.focus();
   };
 
-  // Disparadores de compra (delegación)
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-buy], [data-buy-plan], [data-trial], [data-trial-plan], [data-close], #bagBtn");
+    const t = e.target.closest("[data-buy], [data-buy-plan], [data-close], #bagBtn");
     if (!t) return;
     if (t.matches("[data-close]")) { closeCheckout(); return; }
     e.preventDefault();
-    if (t.matches("[data-trial], [data-trial-plan]")) openCheckout({ plan: "pro", trial: true });
-    else if (t.matches("[data-buy-plan]")) openCheckout({ plan: t.dataset.buyPlan });
-    else openCheckout();
+    openCheckout(t.dataset.buyPlan);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && co.classList.contains("is-open")) closeCheckout();
-    // Mantener foco dentro del panel
-    if (e.key === "Tab" && co.classList.contains("is-open")) {
+    if (!co.classList.contains("is-open")) return;
+    if (e.key === "Escape") closeCheckout();
+    if (e.key === "Tab") {
       const f = $$("button, input, select, a[href]", $(".checkout__panel")).filter((x) => x.offsetParent !== null && !x.disabled);
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
     }
   });
-
-  // Inputs paso 1
   co.addEventListener("change", (e) => {
-    const t = e.target;
-    if (t.name === "coPlan") state.plan = t.value;
-    if (t.name === "coCycle") state.cycle = t.value;
-    if (t.name === "addon") t.checked ? state.addons.add(t.value) : state.addons.delete(t.value);
+    if (e.target.name === "coPlan") state.plan = e.target.value;
+    if (e.target.name === "coCycle") state.cycle = e.target.value;
     updateSummary();
   });
-  $("#usersPlus").addEventListener("click", () => { state.users = Math.min(99, state.users + 1); updateSummary(); });
-  $("#usersMinus").addEventListener("click", () => { state.users = Math.max(0, state.users - 1); updateSummary(); });
 
   const validateForm = () => {
     const form = $("#coForm2");
@@ -452,59 +284,56 @@
     if (ok) state.customer = Object.fromEntries(new FormData(form));
     return ok;
   };
-
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
   const renderReview = () => {
-    const r = calc();
-    const per = state.cycle === "monthly" ? "/mes" : "/año";
-    const c = state.customer;
+    const p = curPlan(), c = state.customer;
     $("#coReview").innerHTML = `
-      <div><span>Negocio</span><span>${esc(c.biz || "")}</span></div>
-      <div><span>Contacto</span><span>${esc(c.name || "")} · ${esc(c.email || "")}</span></div>
-      <div><span>País</span><span>${esc(c.country || "")}</span></div>
-      ${r.lines.map(([n, v]) => `<div><span>${n}</span><span>${money(v)}</span></div>`).join("")}
-      ${state.trial ? `<div><span>Prueba gratis 30 días</span><span>−${money(r.recurring)}</span></div>` : ""}
-      <div><span>${state.trial ? "Hoy pagas" : "Total"}</span><span>${money(r.dueToday)}${state.trial || r.once ? "" : per}</span></div>`;
+      <div><span>Empresa</span><span>${esc(c.biz)}</span></div>
+      <div><span>Contacto</span><span>${esc(c.name)} · ${esc(c.email)}</span></div>
+      ${c.phone ? `<div><span>Teléfono</span><span>${esc(c.phone)}</span></div>` : ""}
+      <div><span>Negocio</span><span>${esc(c.trade)}</span></div>
+      <div><span>Plan</span><span>BizControl ${esc(p.name)} · ${p.devices} dispositivo${p.devices > 1 ? "s" : ""}</span></div>
+      <div><span>Total</span><span>${money(priceOf(p))}${perOf()}</span></div>`;
   };
 
-  /**
-   * Punto de integración con tu pasarela de pago / backend.
-   * Reemplaza el cuerpo por una llamada real, p. ej.:
-   *   const res = await fetch("/api/checkout", { method: "POST", body: JSON.stringify(order) });
-   *   const { url } = await res.json(); window.location = url; // Stripe Checkout
-   */
+  // Envía la solicitud: a orderEndpoint (JSON) si está configurado; si no, abre un correo a ventas.
   const submitOrder = async (order) => {
-    await new Promise((r) => setTimeout(r, 900));
-    console.info("[BizControl] Pedido de demostración:", order);
-    return { ok: true };
+    if (CFG.orderEndpoint) {
+      const res = await fetch(CFG.orderEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(order) });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return;
+    }
+    const c = order.customer;
+    const body = [
+      `Empresa: ${c.biz}`, `Nombre: ${c.name}`, `Correo: ${c.email}`, `Teléfono: ${c.phone || "-"}`, `Negocio: ${c.trade}`,
+      `Plan: ${order.planName} (${order.plan}) · ${order.interval === "year" ? "anual" : "mensual"} · ${money(order.price)}`,
+    ].join("\n");
+    window.location.href = `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("Nueva cuenta BizControl: " + c.biz)}&body=${encodeURIComponent(body)}`;
   };
 
   coNext.addEventListener("click", async () => {
     if (state.step === 1) return goStep(2);
     if (state.step === 2) { if (validateForm()) goStep(3); return; }
-    if (state.step === 3) {
-      coNext.disabled = true;
-      coNext.textContent = "Procesando…";
-      const r = calc();
-      const order = {
-        plan: state.plan, cycle: state.cycle, extraUsers: state.users,
-        addons: [...state.addons], trial: state.trial, customer: state.customer,
-        recurring: r.recurring, oneTime: r.once, dueToday: r.dueToday,
-      };
-      try {
-        await submitOrder(order);
-        $("#coSuccessMsg").textContent = `Enviamos los pasos para activar BizControl ${r.plan.name} a ${state.customer.email}.`;
-        $("#bagBadge").hidden = false;
-        goStep(4);
-      } finally {
-        coNext.disabled = false;
-      }
+    const p = curPlan();
+    coNext.disabled = true; coNext.textContent = "Enviando…";
+    try {
+      await submitOrder({
+        plan: p.code, planName: p.name, interval: state.cycle === "yearly" ? "year" : "month",
+        price: priceOf(p), devices: p.devices, customer: state.customer, createdAt: new Date().toISOString(),
+      });
+      $("#coSuccessMsg").textContent = `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`;
+      $("#bagBadge").hidden = false;
+      goStep(4);
+    } catch (err) {
+      console.error(err);
+      coNext.textContent = "Reintentar";
+      alert("No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos.");
+    } finally {
+      coNext.disabled = false;
     }
   });
   coBack.addEventListener("click", () => goStep(Math.max(1, state.step - 1)));
 
-  /* ---------- Loop de scroll ---------- */
+  /* ---------- Scroll ---------- */
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
@@ -513,7 +342,5 @@
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
-
-  observeReveals();
   updateLocalnav();
 })();

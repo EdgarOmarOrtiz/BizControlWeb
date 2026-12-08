@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"></head>
+<body data-active="Proyectos"><div id="content">
+<div class="page-head"><div><h1>Proyectos</h1><p class="mut">Cada trabajo nace al aceptar una cotización y avanza por 4 pasos.</p></div></div>
+<div class="seg"><a aria-current="page"><i data-i="list" data-s="16"></i>Tablero</a><a><i data-i="briefcase" data-s="16"></i>Lista</a><a><i data-i="calendar" data-s="16"></i>Calendario</a></div>
+<form class="row"><input placeholder="Buscar cliente o proyecto"><select><option>Todo el equipo</option></select><button class="ghost" type="button">Filtrar</button></form>
+<div class="board" id="board"></div>
+</div>
+<script>
+const cols = [
+ ['Por programar', [['Hotel Costa Brava','Impermeabilización','Sin fecha','Sin asignar','$12,400.00']]],
+ ['Programado', [['Familia Ortiz','Remodelación de cocina','2026-12-08','José Medina','$8,750.00',0,'Iniciar'],['Clínica San Juan','Instalación eléctrica','2026-12-10','Ana Vega','$5,320.00',0,'Iniciar']]],
+ ['En proceso', [['Colmado La Esquina','Sellado de techo','2026-12-04','Luis Rosa','$3,900.00',1,'Completar'],['Condominio Vista Mar','Pintura exterior','2026-12-07','José Medina','$14,200.00',0,'Completar']]],
+ ['Completado', [['Sra. Martínez','Gabinetes de baño','2026-12-02','Luis Rosa','$2,150.00'],['Panadería Sol','Losa y drenaje','2026-11-28','Ana Vega','$6,480.00']]],
+];
+document.getElementById('board').innerHTML = cols.map(([t,js])=>`<section class="col"><h3>${t} <span class="count">${js.length}</span></h3>${js.map(j=>`
+ <div class="job-card"><a><b>${j[0]}</b><br><small>${j[1]}</small></a>
+ <div class="between"><small>${j[2]}</small>${j[5]?'<span class="pill p-delayed">Retrasado</span>':''}</div>
+ <small>${j[3]}</small>
+ <div class="actions"><a class="btn ghost">Ver detalles →</a>${j[6]?`<button class="ghost" type="button">${j[6]}</button>`:''}<small>${j[4]}</small></div></div>`).join('')}</section>`).join('');
+</script>
+<script src="shell.js"></script></body></html>

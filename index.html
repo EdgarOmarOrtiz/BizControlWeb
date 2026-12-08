@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BizControl — Tu negocio, bajo control.</title>
-  <meta name="description" content="BizControl: ventas, inventario, facturación y reportes en una sola app. Elige tu plan y empieza hoy." />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <title>BizControl — Gestión para contratistas</title>
+  <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta. Todo en una app para contratistas." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -14,19 +17,19 @@
   <header class="globalnav">
     <nav class="globalnav__inner" aria-label="Principal">
       <a href="#top" class="globalnav__logo" aria-label="BizControl inicio">
-        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor"/><text x="16" y="22" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="16" fill="#000">B</text></svg>
+        <img src="assets/icon-192.png" alt="" width="22" height="22" />
       </a>
       <ul class="globalnav__links">
-        <li><a href="#ventas">Ventas</a></li>
-        <li><a href="#inventario">Inventario</a></li>
-        <li><a href="#facturacion">Facturación</a></li>
-        <li><a href="#reportes">Reportes</a></li>
-        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#cotizaciones">Cotizaciones</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#calendario">Calendario</a></li>
+        <li><a href="#finanzas">Finanzas</a></li>
+        <li><a href="#cobros">Cobros</a></li>
         <li><a href="#planes">Planes</a></li>
         <li><a href="#faq">Soporte</a></li>
       </ul>
       <div class="globalnav__actions">
-        <button class="icon-btn" id="bagBtn" aria-label="Ver carrito">
+        <button class="icon-btn" id="bagBtn" aria-label="Ver solicitud">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span class="bag-badge" id="bagBadge" hidden>1</span>
         </button>
@@ -36,11 +39,11 @@
       </div>
     </nav>
     <div class="mobile-menu" id="mobileMenu">
-      <a href="#ventas">Ventas</a>
-      <a href="#inventario">Inventario</a>
-      <a href="#facturacion">Facturación</a>
-      <a href="#reportes">Reportes</a>
-      <a href="#seguridad">Seguridad</a>
+      <a href="#cotizaciones">Cotizaciones</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#calendario">Calendario</a>
+      <a href="#finanzas">Finanzas</a>
+      <a href="#cobros">Cobros</a>
       <a href="#planes">Planes</a>
       <a href="#faq">Soporte</a>
     </div>
@@ -60,98 +63,64 @@
 
   <main id="top">
 
-    <!-- ===== Ribbon ===== -->
     <div class="ribbon">
-      <p>Prueba BizControl Pro gratis durante 30 días. Sin tarjeta de crédito. <a href="#planes" data-buy>Comenzar ›</a></p>
+      <p>Hecho para contratistas: cotiza, organiza a tu equipo y cobra con ATH Móvil, PayPal o tarjeta. <a href="#planes" data-buy>Ver planes ›</a></p>
     </div>
 
     <!-- ===== Hero ===== -->
     <section class="hero" id="overview">
       <div class="hero__copy reveal">
-        <p class="eyebrow">Nuevo</p>
+        <p class="eyebrow">Gestión para contratistas</p>
         <h1 class="hero__title">BizControl</h1>
-        <p class="hero__tagline">Tu negocio. <span class="grad-text">Bajo control.</span></p>
-        <p class="hero__price">Desde $9.99/mes o $99/año</p>
+        <p class="hero__tagline">Cada proyecto. <span class="grad-text">Bajo control.</span></p>
+        <p class="hero__price">De la cotización al cobro, en una sola app.</p>
         <div class="hero__ctas">
           <a href="#planes" class="btn" data-buy>Comprar</a>
-          <a href="#ventas" class="btn btn--ghost">Más información</a>
+          <a href="#cotizaciones" class="btn btn--ghost">Más información</a>
         </div>
       </div>
 
-      <div class="hero__stage" id="heroStage">
-        <!-- Laptop -->
+      <div class="hero__stage">
         <div class="device device--laptop parallax" data-speed="0.06">
           <div class="device__screen">
-            <div class="app">
-              <aside class="app__side">
-                <div class="app__brand"><i></i>BizControl</div>
-                <span class="is-active">Panel</span><span>Ventas</span><span>Inventario</span><span>Clientes</span><span>Facturas</span><span>Reportes</span>
-              </aside>
-              <div class="app__main">
-                <div class="app__head"><b>Buenos días, Ana</b><em>Hoy · 8 dic</em></div>
-                <div class="app__kpis">
-                  <div><small>Ventas hoy</small><strong data-count="12480" data-prefix="$">$0</strong><span class="up">+18%</span></div>
-                  <div><small>Pedidos</small><strong data-count="214">0</strong><span class="up">+9%</span></div>
-                  <div><small>Ticket prom.</small><strong data-count="58" data-prefix="$">$0</strong><span class="down">-2%</span></div>
-                </div>
-                <div class="app__chart">
-                  <svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
-                    <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2997ff" stop-opacity=".45"/><stop offset="1" stop-color="#2997ff" stop-opacity="0"/></linearGradient></defs>
-                    <path class="chart-area" d="M0 70 C30 60 45 66 70 50 S110 30 140 40 S190 20 220 26 S270 8 300 12 V90 H0Z" fill="url(#g1)"/>
-                    <path class="chart-line" d="M0 70 C30 60 45 66 70 50 S110 30 140 40 S190 20 220 26 S270 8 300 12" fill="none" stroke="#2997ff" stroke-width="2.2"/>
-                  </svg>
-                </div>
-                <div class="app__rows">
-                  <div><i style="--c:#30d158"></i>Pedido #4821<span>$342.00</span></div>
-                  <div><i style="--c:#ff9f0a"></i>Pedido #4820<span>$89.50</span></div>
-                  <div><i style="--c:#2997ff"></i>Pedido #4819<span>$1,204.00</span></div>
-                </div>
-              </div>
-            </div>
+            <img src="assets/screens/resumen.png" alt="Resumen de BizControl: cotizaciones abiertas, proyectos en proceso, por cobrar y agenda de los próximos 7 días" width="1440" height="900" />
           </div>
           <div class="device__base"></div>
         </div>
-        <!-- Phone -->
         <div class="device device--phone parallax" data-speed="-0.08">
           <div class="device__screen">
-            <div class="mapp">
-              <div class="mapp__notch"></div>
-              <small>Ventas del día</small>
-              <strong>$12,480</strong>
-              <div class="mapp__ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#222" stroke-width="3.5"/><circle class="ring" cx="18" cy="18" r="15.9" fill="none" stroke="url(#g2)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="78 100" transform="rotate(-90 18 18)"/><defs><linearGradient id="g2"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs></svg><span>78%<br/><em>de la meta</em></span></div>
-              <div class="mapp__btn">+ Nueva venta</div>
-            </div>
+            <img src="assets/screens/resumen-movil.png" alt="BizControl en el teléfono" width="390" height="844" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== Highlights carrusel ===== -->
+    <!-- ===== Highlights ===== -->
     <section class="section section--dark highlights">
       <div class="container">
         <h2 class="section-headline reveal">Conoce lo más destacado.</h2>
       </div>
       <div class="gallery" id="gallery" tabindex="0" aria-label="Lo más destacado">
         <div class="gallery__track">
-          <article class="card-hl" style="--a:#2997ff;--b:#0a3d91">
-            <p>Vende desde cualquier lugar.<br/><strong>Punto de venta en tu teléfono, tablet o computadora.</strong></p>
-            <div class="card-hl__art"><span class="big">POS</span></div>
+          <article class="card-hl" style="--a:#3361ff;--b:#13206b">
+            <p>Cotiza en minutos.<br/><strong>Horas × tarifa o precio fijo, con materiales de tu inventario y PDF profesional.</strong></p>
+            <div class="card-hl__shot"><img src="assets/screens/cotizar-movil.png" alt="" loading="lazy" /></div>
           </article>
-          <article class="card-hl" style="--a:#30d158;--b:#0b5d2a">
-            <p>Inventario que se actualiza solo.<br/><strong>Cada venta descuenta existencias en tiempo real.</strong></p>
-            <div class="card-hl__art"><span class="big">∞</span></div>
+          <article class="card-hl" style="--a:#7b5cfa;--b:#2d1872">
+            <p>Proyectos en 4 pasos.<br/><strong>Por programar, programado, en proceso y completado.</strong></p>
+            <div class="card-hl__shot"><img src="assets/screens/proyectos-movil.png" alt="" loading="lazy" /></div>
           </article>
-          <article class="card-hl" style="--a:#bf5af2;--b:#4b1475">
-            <p>Facturas en segundos.<br/><strong>Electrónicas, personalizadas y listas para enviar.</strong></p>
-            <div class="card-hl__art"><span class="big">3s</span></div>
+          <article class="card-hl" style="--a:#34d399;--b:#0b4d36">
+            <p>Cobra como prefieran tus clientes.<br/><strong>ATH Móvil, PayPal o tarjeta, con un enlace por WhatsApp.</strong></p>
+            <div class="card-hl__shot"><img src="assets/screens/pago-movil.png" alt="" loading="lazy" /></div>
           </article>
-          <article class="card-hl" style="--a:#ff9f0a;--b:#7a3e00">
-            <p>Reportes que se entienden.<br/><strong>Métricas claras para decidir mejor, cada día.</strong></p>
-            <div class="card-hl__art"><span class="big">↗</span></div>
+          <article class="card-hl" style="--a:#ff9f0a;--b:#6b3300">
+            <p>Tus números, claros.<br/><strong>Ventas, beneficio, margen real y ProfitScore.</strong></p>
+            <div class="card-hl__art"><span class="big">82<small>/100</small></span></div>
           </article>
-          <article class="card-hl" style="--a:#ff375f;--b:#6e0f25">
-            <p>Tu equipo, conectado.<br/><strong>Roles y permisos para cada colaborador.</strong></p>
-            <div class="card-hl__art"><span class="big">10+</span></div>
+          <article class="card-hl" style="--a:#ff375f;--b:#5e0d22">
+            <p>Español o inglés.<br/><strong>Cada usuario elige su idioma. Instálala como app en iPhone, iPad o Android.</strong></p>
+            <div class="card-hl__art"><span class="big">ES<small>/EN</small></span></div>
           </article>
         </div>
       </div>
@@ -164,154 +133,172 @@
       </div>
     </section>
 
-    <!-- ===== Ventas ===== -->
-    <section class="section section--light" id="ventas">
+    <!-- ===== Cotizaciones ===== -->
+    <section class="section section--light" id="cotizaciones">
       <div class="container">
-        <p class="eyebrow eyebrow--blue reveal">Ventas</p>
-        <h2 class="display reveal">Cobra rápido.<br/>Vende más.</h2>
-        <p class="lead reveal">Un punto de venta diseñado para que cada cobro tome segundos. Escanea, toca y listo. Acepta efectivo, tarjeta, transferencias y pagos mixtos sin complicaciones.</p>
+        <p class="eyebrow eyebrow--blue reveal">Cotizaciones</p>
+        <h2 class="display reveal">Cotiza en la obra.<br/>Cierra antes.</h2>
+        <p class="lead reveal">Arma la cotización desde el teléfono mientras hablas con el cliente: mano de obra por horas o precio final fijo, materiales tomados de tu inventario y el IVU calculado al instante.</p>
 
-        <div class="bento">
-          <div class="tile tile--wide reveal">
-            <div class="tile__copy">
-              <h3>Checkout en <span class="grad-text">3 toques.</span></h3>
-              <p>Agrega productos con el escáner o búsqueda inteligente, aplica descuentos y cobra.</p>
-            </div>
-            <div class="pos-mock">
-              <div class="pos-mock__list">
-                <div><span>Café americano</span><b>$2.50</b></div>
-                <div><span>Croissant</span><b>$3.20</b></div>
-                <div><span>Jugo natural</span><b>$4.00</b></div>
-                <div class="pos-mock__total"><span>Total</span><b>$9.70</b></div>
-              </div>
-              <div class="pos-mock__pay">
-                <span>Efectivo</span><span class="is-on">Tarjeta</span><span>Transferencia</span>
-              </div>
+        <div class="split">
+          <div class="split__phone reveal">
+            <div class="device device--phone device--inline">
+              <div class="device__screen"><img src="assets/screens/cotizar-movil.png" alt="Pantalla de nueva cotización en BizControl" loading="lazy" /></div>
             </div>
           </div>
-          <div class="tile reveal">
-            <p class="stat"><span class="stat__num" data-count="40" data-suffix="%">0%</span></p>
-            <p class="tile__sub">más rápido que una caja registradora tradicional.</p>
-          </div>
-          <div class="tile tile--dark reveal">
-            <h3>Funciona sin internet.</h3>
-            <p>Sigue vendiendo aunque se caiga la conexión. Todo se sincroniza al volver.</p>
-            <div class="wifi-off" aria-hidden="true">
-              <svg viewBox="0 0 64 64" width="64" height="64"><path d="M8 26a34 34 0 0 1 48 0M16 34a22 22 0 0 1 32 0M24 42a10 10 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="50" r="3.5" fill="currentColor"/><path d="M10 10l44 44" stroke="#ff453a" stroke-width="4" stroke-linecap="round"/></svg>
-            </div>
-          </div>
+          <ul class="feature-list">
+            <li class="reveal"><b>Horas × tarifa o precio fijo.</b><span>Calcula la mano de obra como trabajas tú. La tarifa puede salir sola de tu margen objetivo.</span></li>
+            <li class="reveal"><b>Materiales del inventario.</b><span>Elige artículos con su costo y precio, y te avisa si no hay stock suficiente.</span></li>
+            <li class="reveal"><b>PDF que cuida tus números.</b><span>Tú decides qué ve el cliente. Los costos, el margen y las notas internas nunca salen en el PDF.</span></li>
+            <li class="reveal"><b>Del sí al trabajo.</b><span>Cuando el cliente acepta, la cotización se convierte en proyecto y se asigna al mismo responsable.</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- ===== Inventario (sticky scroll) ===== -->
-    <section class="section section--dark" id="inventario">
+    <!-- ===== Proyectos (sticky) ===== -->
+    <section class="section section--dark" id="proyectos">
       <div class="container">
-        <p class="eyebrow eyebrow--green reveal">Inventario</p>
-        <h2 class="display reveal">Cada producto,<br/>en su lugar.</h2>
+        <p class="eyebrow eyebrow--purple reveal">Proyectos</p>
+        <h2 class="display reveal">Cada trabajo,<br/>paso a paso.</h2>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="assets/screens/proyectos.png" alt="Tablero de proyectos de BizControl con 4 columnas: por programar, programado, en proceso y completado" loading="lazy" />
+        </div>
       </div>
       <div class="sticky-story" id="stickyStory">
         <div class="sticky-story__visual">
-          <div class="inv-card">
-            <div class="inv-card__head"><b>Existencias</b><small>3 sucursales</small></div>
-            <div class="inv-bars">
-              <div class="inv-bar"><span>Café en grano</span><div><i style="--w:82%"></i></div><b>82</b></div>
-              <div class="inv-bar"><span>Leche entera</span><div><i style="--w:24%;--c:#ff9f0a"></i></div><b>24</b></div>
-              <div class="inv-bar"><span>Vasos 12oz</span><div><i style="--w:9%;--c:#ff453a"></i></div><b>9</b></div>
-              <div class="inv-bar"><span>Azúcar</span><div><i style="--w:64%"></i></div><b>64</b></div>
-            </div>
-            <div class="inv-alert" id="invAlert">
-              <i></i><div><b>Stock bajo: Vasos 12oz</b><small>Orden de compra sugerida: 200 u.</small></div>
-            </div>
-          </div>
+          <ol class="flow" aria-hidden="true">
+            <li data-flow="0"><i>1</i><span>Por programar</span></li>
+            <li data-flow="1"><i>2</i><span>Programado</span></li>
+            <li data-flow="2"><i>3</i><span>En proceso</span></li>
+            <li data-flow="3"><i>4</i><span>Completado</span></li>
+          </ol>
         </div>
         <div class="sticky-story__steps">
           <div class="step" data-step="0">
-            <h3>Control en tiempo real.</h3>
-            <p>Ve tus existencias al instante en todas tus sucursales y almacenes. Cada venta, devolución o ajuste se refleja inmediatamente.</p>
+            <h3>Nace de una cotización aceptada.</h3>
+            <p>Sin volver a escribir nada: cliente, alcance, horas y materiales pasan directo al proyecto.</p>
           </div>
           <div class="step" data-step="1">
-            <h3>Alertas inteligentes.</h3>
-            <p>BizControl te avisa antes de que te quedes sin producto y sugiere cuánto pedir según tu historial de ventas.</p>
+            <h3>Programa y asigna.</h3>
+            <p>Ponle fecha, hora, prioridad y responsable. Tu equipo lo ve en su calendario al instante.</p>
           </div>
           <div class="step" data-step="2">
-            <h3>Variantes, lotes y caducidades.</h3>
-            <p>Tallas, colores, números de serie y fechas de vencimiento. Todo organizado sin hojas de cálculo.</p>
+            <h3>Minutas y fotos desde la obra.</h3>
+            <p>Cada empleado sube avances y fotos desde su teléfono. Si algo se atrasa, BizControl lo marca en rojo.</p>
+          </div>
+          <div class="step" data-step="3">
+            <h3>Completa, factura y descuenta inventario.</h3>
+            <p>Al cerrar el trabajo, el stock se descuenta solo y puedes generar la factura con su enlace de pago.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== Facturación ===== -->
-    <section class="section section--light" id="facturacion">
+    <!-- ===== Calendario y equipo ===== -->
+    <section class="section section--light" id="calendario">
       <div class="container center">
-        <p class="eyebrow eyebrow--purple reveal">Facturación</p>
-        <h2 class="display reveal">Facturar nunca fue<br/>tan <span class="grad-text grad-text--purple">simple.</span></h2>
-        <p class="lead lead--center reveal">Genera facturas electrónicas, cotizaciones y recibos con tu marca. Envíalos por correo o WhatsApp con un toque y recibe pagos en línea.</p>
-        <div class="invoice reveal">
-          <div class="invoice__paper">
-            <div class="invoice__top"><div class="invoice__logo"></div><div><b>Factura</b><small>#F-2026-0918</small></div></div>
-            <div class="invoice__lines">
-              <div><span>Diseño de empaque</span><b>$450.00</b></div>
-              <div><span>Impresión (500 u.)</span><b>$320.00</b></div>
-              <div><span>Envío</span><b>$25.00</b></div>
-            </div>
-            <div class="invoice__total"><span>Total</span><b>$795.00</b></div>
-            <div class="invoice__stamp">PAGADA</div>
+        <p class="eyebrow eyebrow--blue reveal">Calendario y equipo</p>
+        <h2 class="display reveal">Todo tu equipo,<br/>en la misma página.</h2>
+        <p class="lead lead--center reveal">Vista por día, semana o mes, filtrada por empleado. Cada colaborador tiene su propio acceso y solo ve sus trabajos, sin precios ni finanzas.</p>
+      </div>
+      <div class="wide-shot wide-shot--light reveal">
+        <div class="browser browser--light"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="assets/screens/agenda.png" alt="Calendario mensual de BizControl con trabajos programados por estado" loading="lazy" />
+        </div>
+      </div>
+      <div class="container">
+        <div class="bento">
+          <div class="tile reveal">
+            <h3>Equipo con su propio acceso.</h3>
+            <p>Directorio de empleados con puesto y contacto. Cada uno ve sus trabajos abiertos y completados, sus horas reales contra las planificadas y su % a tiempo.</p>
+          </div>
+          <div class="tile tile--dark reveal">
+            <h3>Cotizaciones por empleados.</h3>
+            <p>Permite que un empleado de confianza cotice. Sus cotizaciones usan tu inventario y tus ajustes, sin ver costos ni margen.</p>
+          </div>
+          <div class="tile reveal">
+            <h3>Inventario con foto.</h3>
+            <p>Artículos con costo, precio, stock mínimo y foto de referencia. El stock se descuenta al completar cada trabajo.</p>
+          </div>
+          <div class="tile reveal">
+            <h3>Clientes con historial.</h3>
+            <p>La ficha de cada cliente reúne sus datos de contacto, cotizaciones, proyectos y facturas.</p>
           </div>
         </div>
-        <ul class="icon-row">
-          <li class="reveal"><span>⚡︎</span><b>Facturación electrónica</b><small>Cumple con la normativa fiscal local.</small></li>
-          <li class="reveal"><span>✉︎</span><b>Envío automático</b><small>Correo, WhatsApp o enlace de pago.</small></li>
-          <li class="reveal"><span>↻</span><b>Cobros recurrentes</b><small>Suscripciones y recordatorios.</small></li>
-        </ul>
       </div>
     </section>
 
-    <!-- ===== Reportes ===== -->
-    <section class="section section--dark" id="reportes">
+    <!-- ===== Finanzas ===== -->
+    <section class="section section--dark" id="finanzas">
       <div class="container">
-        <p class="eyebrow eyebrow--orange reveal">Reportes</p>
-        <h2 class="display reveal">Números claros.<br/>Decisiones brillantes.</h2>
+        <p class="eyebrow eyebrow--orange reveal">Finanzas</p>
+        <h2 class="display reveal">Sabe cuánto ganas<br/>en cada trabajo.</h2>
         <div class="stats-grid">
-          <div class="stat-card reveal"><span class="stat__num" data-count="35" data-suffix="+">0</span><p>reportes listos para usar</p></div>
-          <div class="stat-card reveal"><span class="stat__num" data-count="24" data-suffix="/7">0</span><p>acceso desde cualquier dispositivo</p></div>
-          <div class="stat-card reveal"><span class="stat__num" data-count="5" data-suffix=" min">0</span><p>para configurar tu negocio</p></div>
+          <div class="stat-card reveal"><span class="stat__num" data-count="100" data-suffix="">0</span><p>puntos de ProfitScore: margen, cobranza, productividad y puntualidad</p></div>
+          <div class="stat-card reveal"><span class="stat__num" data-count="5" data-suffix=" CSV">0</span><p>exportaciones: resumen, trabajos, facturas, caja y cotizaciones</p></div>
+          <div class="stat-card reveal"><span class="stat__num" data-count="1" data-suffix=" PDF">0</span><p>informe ejecutivo listo para tu contable o tu banco</p></div>
         </div>
-        <div class="report-chart reveal">
-          <div class="report-chart__head"><b>Ventas por mes</b><div class="seg" id="seg"><button class="is-on" data-set="0">2026</button><button data-set="1">2025</button></div></div>
-          <div class="bars" id="bars"></div>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="assets/screens/finanzas.png" alt="Pantalla de finanzas de BizControl con ventas, beneficio, margen y gráfica mensual" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Cobros ===== -->
+    <section class="section section--light" id="cobros">
+      <div class="container">
+        <div class="split split--reverse">
+          <div>
+            <p class="eyebrow eyebrow--green reveal">Cobros</p>
+            <h2 class="display reveal">Envía el enlace.<br/><span class="grad-text grad-text--green">Cobra hoy.</span></h2>
+            <p class="lead reveal">Cada factura tiene su propio enlace de pago para copiar o enviar por WhatsApp. Tu cliente paga como prefiera y los pagos con tarjeta se registran solos.</p>
+            <ul class="pay-methods">
+              <li class="reveal"><span class="pm pm--ath">ATH</span><b>ATH Móvil</b></li>
+              <li class="reveal"><span class="pm pm--pp">PP</span><b>PayPal.me</b></li>
+              <li class="reveal"><span class="pm pm--card">💳︎</span><b>Tarjeta (Stripe)</b></li>
+              <li class="reveal"><span class="pm pm--wa">WA</span><b>Envío por WhatsApp</b></li>
+            </ul>
+          </div>
+          <div class="split__phone reveal">
+            <div class="device device--phone device--inline">
+              <div class="device__screen"><img src="assets/screens/pago-movil.png" alt="Página de pago de una factura con opciones de tarjeta, ATH Móvil y PayPal" loading="lazy" /></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ===== Seguridad ===== -->
-    <section class="section section--light" id="seguridad">
+    <section class="section section--dark" id="seguridad">
       <div class="container center">
         <div class="lock reveal" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="88" height="88"><rect x="12" y="28" width="40" height="30" rx="7" fill="url(#lg)"/><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="url(#lg)" stroke-width="5"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs></svg>
+          <svg viewBox="0 0 64 64" width="88" height="88"><rect x="12" y="28" width="40" height="30" rx="7" fill="url(#lg)"/><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="url(#lg)" stroke-width="5"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3361ff"/><stop offset="1" stop-color="#7b5cfa"/></linearGradient></defs></svg>
         </div>
-        <h2 class="display reveal">Tus datos son tuyos.<br/>Y están protegidos.</h2>
-        <p class="lead lead--center reveal">Cifrado de extremo a extremo, copias de seguridad automáticas cada hora y autenticación de dos factores. Porque la información de tu negocio es lo más valioso.</p>
+        <h2 class="display reveal">Tus datos, solo tuyos.</h2>
+        <p class="lead lead--center reveal">Cada empresa ve únicamente su información, con aislamiento a nivel de base de datos. Las fotos se guardan en almacenamiento privado y cada empleado entra con su propio usuario.</p>
         <ul class="icon-row">
-          <li class="reveal"><span>🔒︎</span><b>Cifrado AES-256</b><small>En tránsito y en reposo.</small></li>
-          <li class="reveal"><span>☁︎</span><b>Respaldo automático</b><small>Restauración en un clic.</small></li>
-          <li class="reveal"><span>✓</span><b>Verificación en dos pasos</b><small>Acceso solo para tu equipo.</small></li>
+          <li class="reveal"><span>🔒︎</span><b>Datos aislados por empresa</b><small>Nadie más ve tus clientes ni tus números.</small></li>
+          <li class="reveal"><span>👥︎</span><b>Permisos por rol</b><small>Dueño y equipo con accesos distintos.</small></li>
+          <li class="reveal"><span>📱︎</span><b>Instálala como app</b><small>En iPhone, iPad, Android o computadora.</small></li>
         </ul>
       </div>
     </section>
 
-    <!-- ===== Planes / Comprar ===== -->
+    <!-- ===== Planes ===== -->
     <section class="section section--gray" id="planes">
       <div class="container center">
         <h2 class="display reveal">Elige tu BizControl.</h2>
         <div class="billing-toggle reveal" role="radiogroup" aria-label="Ciclo de facturación">
           <button class="is-on" data-cycle="monthly" role="radio" aria-checked="true">Mensual</button>
-          <button data-cycle="yearly" role="radio" aria-checked="false">Anual <em>Ahorra 17%</em></button>
+          <button data-cycle="yearly" role="radio" aria-checked="false">Anual <em>2 meses gratis</em></button>
         </div>
-
         <div class="plans" id="plans"></div>
-        <p class="fineprint">Precios en USD. Impuestos no incluidos. Puedes cambiar o cancelar tu plan en cualquier momento.</p>
+        <p class="fineprint">Precios en USD. IVU no incluido. Pago con tarjeta mediante Stripe; cada pago renueva tu licencia automáticamente.</p>
       </div>
     </section>
 
@@ -323,28 +310,17 @@
       </div>
     </section>
 
-    <!-- ===== Testimonios ===== -->
-    <section class="section section--dark">
-      <div class="container">
-        <h2 class="section-headline reveal">Negocios que ya tienen el control.</h2>
-        <div class="quotes">
-          <figure class="quote reveal"><blockquote>“Pasamos de cerrar caja en una hora a hacerlo en cinco minutos. BizControl cambió nuestra operación.”</blockquote><figcaption><b>María L.</b> · Cafetería, 3 sucursales</figcaption></figure>
-          <figure class="quote reveal"><blockquote>“Por fin sé exactamente qué tengo en bodega. Las alertas de stock nos ahorraron miles.”</blockquote><figcaption><b>Jorge R.</b> · Ferretería</figcaption></figure>
-          <figure class="quote reveal"><blockquote>“Facturo desde el teléfono mientras estoy con el cliente. Es así de fácil.”</blockquote><figcaption><b>Sofía M.</b> · Estudio de diseño</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
     <!-- ===== FAQ ===== -->
-    <section class="section section--light" id="faq">
+    <section class="section section--light section--tight" id="faq">
       <div class="container container--narrow">
         <h2 class="section-headline section-headline--dark reveal">Preguntas frecuentes.</h2>
         <div class="faq">
-          <details class="reveal"><summary>¿Necesito tarjeta de crédito para la prueba gratis?</summary><p>No. Puedes usar BizControl Pro durante 30 días sin ingresar ningún método de pago. Al finalizar eliges el plan que mejor te funcione.</p></details>
-          <details class="reveal"><summary>¿En qué dispositivos funciona?</summary><p>En navegador web, iPhone, iPad, Android, Mac y Windows. Tus datos se sincronizan automáticamente entre todos.</p></details>
-          <details class="reveal"><summary>¿Puedo migrar mis datos desde Excel u otro sistema?</summary><p>Sí. Importa productos, clientes e inventario desde archivos CSV o Excel en minutos. En el plan Empresa te ayudamos con la migración completa.</p></details>
-          <details class="reveal"><summary>¿Puedo cambiar de plan después?</summary><p>Claro. Puedes subir o bajar de plan cuando quieras; el cambio se prorratea automáticamente.</p></details>
-          <details class="reveal"><summary>¿Qué tipo de soporte ofrecen?</summary><p>Soporte por chat y correo en todos los planes. Pro incluye soporte prioritario y Empresa un gerente de cuenta dedicado.</p></details>
+          <details class="reveal"><summary>¿Para qué tipo de negocio es BizControl?</summary><p>Para contratistas y empresas de servicios: construcción, remodelación, electricidad, plomería, techado, pintura, mantenimiento y similares. Cualquier negocio que cotiza, ejecuta trabajos con un equipo y cobra facturas.</p></details>
+          <details class="reveal"><summary>¿En qué dispositivos funciona?</summary><p>En el navegador de cualquier computadora, iPhone, iPad o Android. Además puedes instalarla como app desde Ajustes. Cada plan incluye un número de dispositivos: 1 en Basic, 3 en Pro y 10 en Enterprise.</p></details>
+          <details class="reveal"><summary>¿Cómo me pagan mis clientes?</summary><p>En Ajustes configuras tu PayPal.me, ATH Móvil y/o tu cuenta de Stripe. Cada factura genera un enlace público de pago que puedes copiar o enviar por WhatsApp. Los pagos con tarjeta se registran solos; los de PayPal y ATH Móvil los registras con un toque.</p></details>
+          <details class="reveal"><summary>¿Mis empleados ven mis precios?</summary><p>No. Los empleados solo ven los trabajos que tienen asignados, sin costos, márgenes ni finanzas. Puedes permitir que algunos hagan cotizaciones sin mostrarles tus costos.</p></details>
+          <details class="reveal"><summary>¿Puedo importar o exportar mis datos?</summary><p>Sí. Desde Ajustes y Finanzas puedes exportar a CSV o JSON, y cargar datos de ejemplo para explorar la plataforma antes de empezar.</p></details>
+          <details class="reveal"><summary>¿Qué pasa si no renuevo?</summary><p>Tu licencia se renueva sola con cada pago. Si un pago falla o la licencia vence, puedes elegir un plan de nuevo para recuperar el acceso a todos tus datos.</p></details>
         </div>
       </div>
     </section>
@@ -352,10 +328,11 @@
     <!-- ===== CTA final ===== -->
     <section class="section section--dark final-cta">
       <div class="container center">
+        <img class="final-cta__icon reveal" src="assets/icon-512.png" alt="" width="96" height="96" loading="lazy" />
         <h2 class="display reveal">Toma el control<br/><span class="grad-text">hoy mismo.</span></h2>
         <div class="hero__ctas reveal">
           <a href="#planes" class="btn" data-buy>Comprar</a>
-          <a href="#planes" class="btn btn--ghost" data-trial>Probar gratis</a>
+          <a href="#" class="btn btn--ghost" data-contact>Hablar con ventas</a>
         </div>
       </div>
     </section>
@@ -363,28 +340,27 @@
 
   <footer class="footer">
     <div class="container">
-      <p class="footer__note">1. La prueba gratuita de 30 días aplica para nuevos clientes del plan Pro. Al finalizar el periodo de prueba se requiere elegir un plan para continuar. Los precios mostrados son de referencia.</p>
+      <p class="footer__note">Las pantallas muestran BizControl con datos de ejemplo. Los precios son de referencia y pueden cambiar; IVU no incluido.</p>
       <div class="footer__cols">
-        <div><h4>Producto</h4><a href="#ventas">Ventas</a><a href="#inventario">Inventario</a><a href="#facturacion">Facturación</a><a href="#reportes">Reportes</a></div>
-        <div><h4>Comprar</h4><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#planes" data-trial>Prueba gratis</a></div>
-        <div><h4>Soporte</h4><a href="#faq">Preguntas frecuentes</a><a href="mailto:soporte@bizcontrol.app">Contacto</a></div>
+        <div><h4>Producto</h4><a href="#cotizaciones">Cotizaciones</a><a href="#proyectos">Proyectos</a><a href="#calendario">Calendario y equipo</a><a href="#finanzas">Finanzas</a><a href="#cobros">Cobros</a></div>
+        <div><h4>Comprar</h4><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#" data-contact>Hablar con ventas</a></div>
+        <div><h4>Soporte</h4><a href="#faq">Preguntas frecuentes</a><a href="#" data-login>Entrar a BizControl</a></div>
         <div><h4>Empresa</h4><a href="#top">Acerca de BizControl</a><a href="#seguridad">Privacidad y seguridad</a></div>
       </div>
       <div class="footer__bottom">
         <span>Copyright © <span id="year"></span> BizControl. Todos los derechos reservados.</span>
-        <span>Términos · Privacidad · Cookies</span>
+        <span>Términos · Privacidad</span>
       </div>
     </div>
   </footer>
 
-  <!-- ===== Checkout (panel de compra) ===== -->
+  <!-- ===== Checkout ===== -->
   <div class="checkout" id="checkout" aria-hidden="true">
     <div class="checkout__backdrop" data-close></div>
     <div class="checkout__panel" role="dialog" aria-modal="true" aria-labelledby="coTitle">
       <button class="checkout__close" data-close aria-label="Cerrar">✕</button>
-      <div class="checkout__steps"><span class="is-on">1. Plan</span><span>2. Datos</span><span>3. Pago</span></div>
+      <div class="checkout__steps"><span class="is-on">1. Plan</span><span>2. Tu empresa</span><span>3. Confirmar</span></div>
 
-      <!-- Paso 1 -->
       <div class="co-step is-on" data-co-step="1">
         <h2 id="coTitle">Configura tu BizControl.</h2>
         <h3 class="co-label">Plan</h3>
@@ -394,47 +370,34 @@
           <label class="co-opt"><input type="radio" name="coCycle" value="monthly" checked /><span><b>Mensual</b><small>Paga mes a mes</small></span></label>
           <label class="co-opt"><input type="radio" name="coCycle" value="yearly" /><span><b>Anual</b><small>2 meses gratis</small></span></label>
         </div>
-        <h3 class="co-label">Usuarios adicionales <small>$4/usuario al mes</small></h3>
-        <div class="stepper">
-          <button type="button" id="usersMinus" aria-label="Menos">−</button>
-          <output id="usersOut">0</output>
-          <button type="button" id="usersPlus" aria-label="Más">+</button>
-        </div>
-        <h3 class="co-label">Complementos</h3>
-        <div class="co-options">
-          <label class="co-opt co-opt--check"><input type="checkbox" name="addon" value="ecommerce" /><span><b>Tienda en línea</b><small>Vende por internet con tu inventario sincronizado · +$12/mes</small></span></label>
-          <label class="co-opt co-opt--check"><input type="checkbox" name="addon" value="hardware" /><span><b>Kit de hardware POS</b><small>Lector de códigos, impresora térmica y cajón · $249 pago único</small></span></label>
-        </div>
       </div>
 
-      <!-- Paso 2 -->
       <div class="co-step" data-co-step="2">
-        <h2>Cuéntanos sobre tu negocio.</h2>
+        <h2>Cuéntanos sobre tu empresa.</h2>
         <form class="co-form" id="coForm2" novalidate>
-          <label>Nombre del negocio<input name="biz" required autocomplete="organization" /></label>
+          <label>Nombre de la empresa<input name="biz" required autocomplete="organization" /></label>
           <label>Tu nombre<input name="name" required autocomplete="name" /></label>
           <label>Correo electrónico<input name="email" type="email" required autocomplete="email" /></label>
-          <label>País
-            <select name="country">
-              <option>México</option><option>Colombia</option><option>Argentina</option><option>Chile</option><option>Perú</option><option>España</option><option>Estados Unidos</option><option>Puerto Rico</option><option>Otro</option>
+          <label>Teléfono / WhatsApp<input name="phone" type="tel" autocomplete="tel" /></label>
+          <label>Tipo de negocio
+            <select name="trade">
+              <option>Construcción general</option><option>Remodelación</option><option>Electricidad</option><option>Plomería</option><option>Techado / impermeabilización</option><option>Pintura</option><option>Mantenimiento</option><option>Otro</option>
             </select>
           </label>
         </form>
       </div>
 
-      <!-- Paso 3 -->
       <div class="co-step" data-co-step="3">
         <h2>Revisa y confirma.</h2>
         <div class="co-review" id="coReview"></div>
-        <p class="co-demo-note">Este es un portal de demostración: no se procesará ningún cobro. Conecta tu pasarela de pago (Stripe, PayPal, etc.) en <code>js/main.js</code> → <code>submitOrder()</code>.</p>
+        <p class="co-note">Crearemos tu cuenta y te enviaremos por correo tu acceso y el enlace seguro de pago con tarjeta (Stripe). Tu licencia se activa con el primer pago.</p>
       </div>
 
-      <!-- Éxito -->
       <div class="co-step" data-co-step="4">
         <div class="co-success">
           <div class="co-success__check">✓</div>
-          <h2>¡Bienvenido a BizControl!</h2>
-          <p id="coSuccessMsg">Te enviamos un correo con los pasos para activar tu cuenta.</p>
+          <h2>¡Gracias!</h2>
+          <p id="coSuccessMsg">Te enviaremos tu acceso a BizControl muy pronto.</p>
           <button class="btn" data-close>Listo</button>
         </div>
       </div>
@@ -449,6 +412,7 @@
     </div>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

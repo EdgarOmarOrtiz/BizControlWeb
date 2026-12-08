@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"></head>
+<body data-active="Finanzas"><div id="content">
+<div class="page-head"><div><h1>Finanzas</h1><p class="mut">Ventas, beneficio, cobranza y flujo de caja.</p></div><div class="actions"><a class="btn ghost">Informe PDF</a></div></div>
+<section class="card stack" style="margin-bottom:16px"><div class="chips" style="margin:0"><a>Este mes</a><a>Mes anterior</a><a>Trimestre</a><a class="on">Este año</a><a>Todo</a></div></section>
+<div class="stack">
+  <div class="stats" style="margin-top:0">
+    <div class="stat hero"><small>Ventas cerradas sin IVU</small><strong>$186,420.00</strong></div>
+    <div class="stat"><small>Beneficio de trabajos</small><strong>$58,310.00</strong></div>
+    <div class="stat"><small>Margen real</small><strong>31.3%</strong></div>
+    <div class="stat"><small>Por cobrar</small><strong>$18,920.00</strong></div>
+    <div class="stat"><small>Saldo de caja</small><strong>$42,775.00</strong></div>
+  </div>
+  <section class="card"><h2>Ventas y beneficio por mes</h2><div id="chart"></div></section>
+  <div class="grid2">
+    <section class="card"><h2>Cobranza</h2><div class="bar" style="margin-top:12px"><i style="width:88%"></i></div><small>Cobrado $139,080.00 de $158,000.00 facturados</small></section>
+    <section class="card"><h2>ProfitScore</h2><div class="big">82 / 100</div><small>Margen, cobranza, productividad y puntualidad</small></section>
+  </div>
+</div>
+</div>
+<script>
+const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const a=[11200,12800,14100,13300,15900,16800,15200,17900,16400,18800,19600,10400], b=[3300,3900,4400,4000,5100,5400,4700,5800,5100,6000,6300,3200];
+const W=640,H=200,top=10,bottom=26,max=Math.max(...a),min=0,span=max-min;
+const y=v=>top+((max-v)/span)*(H-top-bottom), gw=W/a.length, bw=Math.min(26,gw*.32);
+document.getElementById('chart').innerHTML=`<div class="legend"><span><i style="background:#3361ff"></i>Ventas</span><span><i style="background:#7b5cfa"></i>Beneficio</span></div>
+<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#e4e7ec"/>${a.map((v,i)=>{const cx=gw*i+gw/2;return `<rect x="${cx-bw-2}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="3" fill="#3361ff"/><rect x="${cx+2}" y="${y(b[i])}" width="${bw}" height="${y(0)-y(b[i])}" rx="3" fill="#7b5cfa"/><text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#667085">${m[i]}</text>`}).join('')}</svg>`;
+</script>
+<script src="shell.js"></script></body></html>

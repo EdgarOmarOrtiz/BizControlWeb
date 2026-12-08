@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"></head>
+<body data-active="Cotizaciones"><div id="content">
+<div class="page-head"><div><h1>Nueva cotización</h1><p class="mut">Horas × tarifa o precio fijo, con materiales de tu inventario.</p></div></div>
+<form class="stack rel">
+  <section class="card stack"><h2>1. Cliente</h2>
+    <div class="cust-pick"><span class="avatar">FO</span><div><b>Familia Ortiz</b><small>787-555-0142 · Bayamón</small></div><button type="button" class="ghost">Cambiar</button></div>
+    <label>Proyecto<input value="Remodelación de cocina"></label></section>
+  <section class="card stack"><h2>2. Mano de obra</h2>
+    <div class="grid3"><label>Horas<input value="40"></label><label>Tarifa<input value="$65.00"></label><label>Personas<input value="2"></label></div></section>
+  <section class="card stack"><h2>3. Materiales</h2>
+    <div class="mat"><div class="mat-main"><b>Gabinetes MDF (juego)</b><input class="qty" value="1"><b class="mat-total">$2,400.00</b></div></div>
+    <div class="mat"><div class="mat-main"><b>Tope de cuarzo (pie²)</b><input class="qty" value="32"><b class="mat-total">$1,920.00</b></div></div>
+    <div class="mat"><div class="mat-main"><b>Fregadero acero</b><input class="qty" value="1"><b class="mat-total">$310.00</b></div></div>
+  </section>
+  <section class="totals sticky"><small>Total con IVU</small><b>$9,986.30</b><button type="button" class="light block">Guardar cotización</button></section>
+</form>
+</div>
+<script src="shell.js"></script></body></html>

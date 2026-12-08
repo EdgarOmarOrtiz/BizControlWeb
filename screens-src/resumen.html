@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"></head>
+<body data-active="Resumen"><div id="content">
+<div class="page-head">
+  <div><h1>¡Bienvenido de nuevo, Carlos!</h1><p class="mut">Tu negocio de un vistazo</p></div>
+  <div class="actions"><a class="btn ghost">+ Cliente</a><a class="btn">+ Nueva cotización</a></div>
+</div>
+<div class="kpis">
+  <a class="kpi"><span class="icon-badge b-blue"><i data-i="files"></i></span><small>Cotizaciones abiertas</small><strong>12</strong><span class="delta">$48,350.00</span></a>
+  <a class="kpi"><span class="icon-badge b-violet"><i data-i="briefcase"></i></span><small>Proyectos en proceso</small><strong>7</strong><span class="delta bad">1 retrasados</span></a>
+  <a class="kpi"><span class="icon-badge b-green"><i data-i="check"></i></span><small>Completados este mes</small><strong>9</strong></a>
+  <a class="kpi hero"><span class="icon-badge"><i data-i="chart"></i></span><small>Por cobrar</small><strong>$18,920.00</strong><span class="delta">Vencido $2,400.00</span></a>
+</div>
+<div class="dash">
+  <div class="stack">
+    <section class="card panel">
+      <div class="panel-head"><h2>Próximos 7 días</h2><a class="btn ghost">Ver calendario</a></div>
+      <div class="tw"><table class="data">
+        <thead><tr><th>Proyecto</th><th>Fecha</th><th>Responsable</th><th>Prioridad</th></tr></thead>
+        <tbody>
+          <tr><td><span class="cell2"><a><b>Remodelación de cocina</b></a><small>Familia Ortiz</small></span></td><td><span class="cell2"><span>mar 8 dic</span><small>8:00 a. m.</small></span></td><td><span class="who"><span class="avatar sm">JM</span>José Medina</span></td><td><span class="prio pr-high">Alta</span></td></tr>
+          <tr><td><span class="cell2"><a><b>Sellado de techo</b></a><small>Colmado La Esquina</small></span></td><td><span class="cell2"><span>mié 9 dic</span><small>7:30 a. m.</small></span></td><td><span class="who"><span class="avatar sm">LR</span>Luis Rosa</span></td><td><span class="prio pr-medium">Media</span></td></tr>
+          <tr><td><span class="cell2"><a><b>Instalación eléctrica</b></a><small>Clínica San Juan</small></span></td><td><span class="cell2"><span>jue 10 dic</span><small>9:00 a. m.</small></span></td><td><span class="who"><span class="avatar sm">AV</span>Ana Vega</span></td><td><span class="prio pr-high">Alta</span></td></tr>
+          <tr><td><span class="cell2"><a><b>Pintura exterior</b></a><small>Condominio Vista Mar</small></span></td><td><span class="cell2"><span>vie 11 dic</span><small>8:00 a. m.</small></span></td><td><span class="who"><span class="avatar sm">JM</span>José Medina</span></td><td><span class="prio pr-medium">Media</span></td></tr>
+          <tr><td><span class="cell2"><a><b>Baño principal</b></a><small>Sra. Martínez</small></span></td><td><span class="cell2"><span>lun 14 dic</span><small>10:00 a. m.</small></span></td><td><span class="who"><span class="avatar sm">LR</span>Luis Rosa</span></td><td><span class="prio pr-low">Baja</span></td></tr>
+        </tbody></table></div>
+    </section>
+    <section class="card"><h2>Pipeline comercial</h2>
+      <div class="stats"><a class="stat"><small>Borrador</small><strong>4</strong></a><a class="stat"><small>Enviada</small><strong>8</strong></a><a class="stat"><small>Aceptada</small><strong>21</strong></a><a class="stat"><small>Rechazada</small><strong>3</strong></a><a class="stat"><small>Vencida</small><strong>2</strong></a></div></section>
+  </div>
+  <div class="stack">
+    <section class="card"><h2>Progreso del mes</h2>
+      <div class="donut" style="--p:56"><span><b>56%</b><small>completado</small></span></div>
+      <div class="legend" style="justify-content:center"><span><i style="background:var(--acc)"></i>Completados 9</span><span><i style="background:#e4e9f5"></i>Abiertos 7</span></div>
+    </section>
+    <section class="card">
+      <div class="panel-head"><h2 class="cap">diciembre 2026</h2><a class="mut"><i data-i="calendar" data-s="18"></i></a></div>
+      <div class="mini-cal" id="mc"></div>
+    </section>
+  </div>
+</div>
+</div>
+<script>
+  const mc = document.getElementById('mc'); const busy=[8,9,10,11,14,15,17,21,22];
+  mc.innerHTML = ['do','lu','ma','mi','ju','vi','sá'].map(d=>`<span class="mc-dow">${d}</span>`).join('') +
+    [29,30].map(d=>`<a class="mc-day out">${d}</a>`).join('') +
+    Array.from({length:31},(_,i)=>i+1).map(d=>`<a class="mc-day ${d===8?'today':''} ${busy.includes(d)?'busy':''}">${d}</a>`).join('') +
+    [1,2].map(d=>`<a class="mc-day out">${d}</a>`).join('');
+</script>
+<script src="shell.js"></script></body></html>
