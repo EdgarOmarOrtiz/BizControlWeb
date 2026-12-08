@@ -173,8 +173,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .hero__price { margin-top: 18px; font-size: 19px; color: #a1a1a6; }
 .hero__ctas { display: flex; gap: 16px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
 .hero__stage {
-  position: relative; height: clamp(360px, 52vw, 620px); margin-top: 60px;
+  position: relative; margin-top: 60px;
   display: flex; justify-content: center; align-items: flex-start;
+  padding-bottom: clamp(48px, 9vw, 110px);
 }
 .hero__stage::after {
   content: ""; position: absolute; left: 50%; top: 30%; width: 80%; height: 60%;
@@ -192,14 +193,6 @@ h1, h2, h3, h4, p { margin: 0; }
   overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, .6);
 }
 .device__base { height: 14px; margin: 0 -6%; border-radius: 0 0 14px 14px; background: linear-gradient(#3a3a3c, #1c1c1e); }
-.device--phone {
-  position: absolute; right: max(4vw, calc(50% - 470px)); top: 22%;
-  width: clamp(130px, 19vw, 220px);
-}
-.device--phone .device__screen {
-  aspect-ratio: 9 / 19.5; border-radius: 34px; border: 7px solid #1c1c1e;
-  background: #0b0b0c; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 1px #3a3a3c;
-}
 
 /* ---------- Galería highlights ---------- */
 .highlights { padding-bottom: 80px; }
@@ -402,7 +395,6 @@ body.no-scroll { overflow: hidden; }
   .step { background: linear-gradient(transparent, #000 30%); }
   .icon-row, .stats-grid, .quotes { grid-template-columns: 1fr; }
   .footer__cols { grid-template-columns: repeat(2, 1fr); }
-  .device--phone { right: 3vw; top: 34%; }
   .bars { gap: 4px; height: 180px; }
 }
 @media (max-width: 480px) {
@@ -420,12 +412,8 @@ body.no-scroll { overflow: hidden; }
 .globalnav__logo img { border-radius: 6px; }
 .device__screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .device--laptop .device__screen { background: #f4f7fe; }
-.device--phone .device__screen { background: #f4f7fe; }
-.device--inline { position: relative; right: auto; top: auto; width: min(300px, 70vw); margin: 0 auto; }
 
 /* Tarjetas del carrusel con captura */
-.card-hl__shot { flex: 1; position: relative; margin: 28px -4px -60px; display: flex; justify-content: center; }
-.card-hl__shot img { width: 82%; border-radius: 28px; border: 6px solid #1c1c1e; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); object-fit: cover; object-position: top; align-self: flex-start; }
 .card-hl__art .big small { font-size: .35em; opacity: .7; margin-left: 4px; }
 
 /* Texto + teléfono */
@@ -487,3 +475,42 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 480px) {
   .pay-methods { grid-template-columns: 1fr; }
 }
+
+/* ---------- Teléfono (marco único para todas las capturas móviles) ----------
+   Proporción de la captura (390×844) + bisel de 3.2% de ancho. Todo escala con el ancho. */
+.phone {
+  container-type: inline-size;
+  position: relative; width: 100%; aspect-ratio: 390 / 844;
+  padding: 3.4%; box-sizing: content-box;
+  border-radius: 16.5% / 7.6%;
+  background: linear-gradient(145deg, #3a3a3c, #121214 40%, #1c1c1e);
+  box-shadow: inset 0 0 0 1.5px #4a4a4e, inset 0 0 0 4px #0b0b0c, 0 30px 80px rgba(0, 0, 0, .55);
+}
+.phone img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  border-radius: 13.5% / 6.2%; background: #f4f7fe;
+}
+.phone::before { /* isla dinámica */
+  content: ""; position: absolute; left: 50%; top: calc(3.4% + 2.6cqw); z-index: 2;
+  width: 31cqw; height: 9cqw; transform: translateX(-50%);
+  border-radius: 99px; background: #000;
+}
+.phone::after { /* botones laterales */
+  content: ""; position: absolute; right: -1.2%; top: 22%; width: 1.2%; height: 11%;
+  border-radius: 0 3px 3px 0; background: #2a2a2c;
+}
+
+/* Portada: el teléfono se apoya en la base y no se corta */
+.hero__phone {
+  position: absolute; z-index: 2; bottom: 0;
+  right: max(5vw, calc(50% - 470px));
+  width: clamp(112px, 17vw, 210px);
+}
+.hero__phone .phone { width: calc(100% - 6.8%); }
+
+/* Carrusel: teléfono completo, centrado y a la altura disponible */
+.card-hl__shot { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding-top: 24px; }
+.card-hl__shot .phone { width: auto; height: calc(100% - 6.8%); max-width: 86%; }
+
+/* Secciones con texto + teléfono */
+.phone--split { width: min(280px, 64vw); margin: 0 auto; box-shadow: inset 0 0 0 1.5px #4a4a4e, inset 0 0 0 4px #0b0b0c, 0 40px 90px rgba(27, 37, 89, .28); }
