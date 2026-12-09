@@ -16,27 +16,49 @@ window.BIZ_CONFIG = {
   // una función serverless o una ruta /api/leads de la app.
   orderEndpoint: "",
 
-  // Planes: mismos códigos y dispositivos que la tabla `plans` de la app (Admin > Planes).
-  // Todos los planes incluyen todas las funciones; cambia el número de dispositivos.
+  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes).
+  // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Enterprise: todo, con Finanzas.
+  // `includes` muestra "Todo lo de <plan>, más:" antes de la lista de funciones (cada una con ✓).
+  // La tabla "Compara los planes" está en main.js (COMPARE); si mueves una función de plan, cámbiala en los dos.
   // Los precios son de referencia: pon aquí los mismos que publiques en la app.
   plans: [
     {
       code: "basic", name: "Basic", icon: "B", grad: "linear-gradient(135deg,#7b9bff,#3361ff)",
       desc: "Para empezar: cotizaciones, trabajos y facturas.",
-      month: 29, year: 290, devices: 1,
-      features: ["1 dispositivo", "Todas las funciones incluidas", "Ideal para el dueño que trabaja solo"],
+      month: 29, year: 290,
+      features: [
+        "Cotizaciones por horas o precio fijo",
+        "PDF con tu logo",
+        "Clientes con historial",
+        "Proyectos en 4 pasos, con minutas y fotos",
+        "Facturas con enlace de pago",
+        "Cobros con ATH Móvil, PayPal y tarjeta",
+      ],
     },
     {
       code: "pro", name: "Pro", icon: "P", grad: "linear-gradient(135deg,#3361ff,#7b5cfa)", featured: true,
-      desc: "Para equipos: empleados, inventario y agenda.",
-      month: 59, year: 590, devices: 3,
-      features: ["3 dispositivos", "Todas las funciones incluidas", "Ideal para un equipo en campo"],
+      desc: "Para equipos: todas las funciones, excepto Finanzas.",
+      month: 59, year: 590,
+      includes: "Basic",
+      features: [
+        "Calendario por día, semana o mes",
+        "Equipo con acceso propio",
+        "Cotizaciones hechas por empleados",
+        "Inventario con foto y control de stock",
+        "Exportación CSV y respaldo JSON",
+      ],
     },
     {
       code: "enterprise", name: "Enterprise", icon: "E", grad: "linear-gradient(135deg,#34d399,#0a9f5a)",
-      desc: "Para empresas con varios equipos y dispositivos.",
-      month: 119, year: 1190, devices: 10,
-      features: ["10 dispositivos", "Todas las funciones incluidas", "Ideal para varias cuadrillas"],
+      desc: "Todo BizControl, con Finanzas y ProfitScore.",
+      month: 119, year: 1190,
+      includes: "Pro",
+      features: [
+        "Finanzas: ventas, beneficio y margen real",
+        "ProfitScore de 0 a 100",
+        "Informe ejecutivo en PDF",
+        "Exportaciones CSV de finanzas",
+      ],
     },
   ],
 };

@@ -13,29 +13,35 @@
   const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Funciones de la app (todas incluidas en todos los planes)
+  // Funciones de la app. `from`: el plan más bajo que la incluye; los planes siguientes también la tienen.
   const COMPARE = [
-    { group: "Licencia" },
-    { f: "Dispositivos", v: PLANS.map((p) => String(p.devices)) },
     { group: "Ventas" },
-    { f: "Cotizaciones por horas o precio fijo", all: 1 },
-    { f: "PDF personalizable con tu logo", all: 1 },
-    { f: "Directorio de clientes con historial", all: 1 },
-    { group: "Operación" },
-    { f: "Tablero de proyectos en 4 pasos", all: 1 },
-    { f: "Calendario por día, semana o mes", all: 1 },
-    { f: "Minutas y fotos por trabajo", all: 1 },
-    { f: "Equipo con acceso propio", all: 1 },
-    { f: "Inventario con foto y descuento de stock", all: 1 },
-    { group: "Dinero" },
-    { f: "Facturas con enlace de pago", all: 1 },
-    { f: "ATH Móvil, PayPal y tarjeta (Stripe)", all: 1 },
-    { f: "Finanzas, ProfitScore e informe PDF", all: 1 },
-    { f: "Exportación CSV / JSON", all: 1 },
+    { f: "Cotizaciones por horas o precio fijo", from: "basic" },
+    { f: "PDF personalizable con tu logo", from: "basic" },
+    { f: "Directorio de clientes con historial", from: "basic" },
+    { f: "Cotizaciones hechas por empleados", from: "pro" },
+    { group: "Trabajos" },
+    { f: "Tablero de proyectos en 4 pasos", from: "basic" },
+    { f: "Minutas y fotos por trabajo", from: "basic" },
+    { f: "Calendario por día, semana o mes", from: "pro" },
+    { f: "Equipo con acceso propio", from: "pro" },
+    { f: "Inventario con foto y descuento de stock", from: "pro" },
+    { group: "Facturas y cobros" },
+    { f: "Facturas con enlace de pago", from: "basic" },
+    { f: "ATH Móvil, PayPal y tarjeta (Stripe)", from: "basic" },
+    { f: "Envío del enlace por WhatsApp", from: "basic" },
+    { group: "Finanzas" },
+    { f: "Ventas, beneficio y margen real", from: "enterprise" },
+    { f: "ProfitScore de 0 a 100", from: "enterprise" },
+    { f: "Informe ejecutivo en PDF", from: "enterprise" },
+    { f: "Exportaciones CSV de finanzas", from: "enterprise" },
     { group: "General" },
-    { f: "Español e inglés", all: 1 },
-    { f: "Instalable en iPhone, iPad y Android", all: 1 },
+    { f: "Exportación CSV y respaldo JSON", from: "pro" },
+    { f: "Español e inglés", from: "basic" },
+    { f: "App web: funciona en cualquier navegador", from: "basic" },
+    { f: "Instalable en iPhone, iPad y Android", from: "basic" },
   ];
+  const tierOf = (code) => Math.max(0, PLANS.findIndex((p) => p.code === code));
 
   const state = { cycle: "monthly", plan: (PLANS.find((p) => p.featured) || PLANS[0] || {}).code, step: 1, customer: {} };
   const priceOf = (p, c = state.cycle) => (c === "monthly" ? p.month : p.year);
@@ -196,6 +202,7 @@
           <p class="plan__desc">${esc(p.desc)}</p>
           <p class="plan__price">${money(priceOf(p))}<small>${perOf()}</small></p>
           <p class="plan__note">${note}</p>
+          ${p.includes ? `<p class="plan__includes">Todo lo de ${esc(p.includes)}, más:</p>` : ""}
           <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
           <button class="btn" data-buy-plan="${esc(p.code)}">Comprar</button>
         </article>`;
@@ -216,7 +223,7 @@
       <tbody>
         ${COMPARE.map((r) => r.group
           ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
-          : `<tr><td>${r.f}</td>${(r.v || PLANS.map(() => r.all)).map((v) => `<td>${cell(v)}</td>`).join("")}</tr>`).join("")}
+          : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
         <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${esc(p.code)}">Comprar</button></td>`).join("")}</tr>
       </tbody>
     </table>`;
@@ -232,7 +239,7 @@
       <input type="radio" name="coPlan" value="${esc(p.code)}" />
       <span>
         <span class="row"><b>BizControl ${esc(p.name)}</b><b class="co-plan-price" data-plan="${esc(p.code)}"></b></span>
-        <small>${esc(p.desc)} ${p.devices} dispositivo${p.devices > 1 ? "s" : ""}.</small>
+        <small>${esc(p.desc)}</small>
       </span>
     </label>`).join("");
 
@@ -314,7 +321,7 @@
       <div><span>Contacto</span><span>${esc(c.name)} · ${esc(c.email)}</span></div>
       ${c.phone ? `<div><span>Teléfono</span><span>${esc(c.phone)}</span></div>` : ""}
       <div><span>Negocio</span><span>${esc(c.trade)}</span></div>
-      <div><span>Plan</span><span>BizControl ${esc(p.name)} · ${p.devices} dispositivo${p.devices > 1 ? "s" : ""}</span></div>
+      <div><span>Plan</span><span>BizControl ${esc(p.name)}</span></div>
       <div><span>Total</span><span>${money(priceOf(p))}${perOf()}</span></div>`;
   };
 
@@ -341,7 +348,7 @@
     try {
       await submitOrder({
         plan: p.code, planName: p.name, interval: state.cycle === "yearly" ? "year" : "month",
-        price: priceOf(p), devices: p.devices, customer: state.customer, createdAt: new Date().toISOString(),
+        price: priceOf(p), customer: state.customer, createdAt: new Date().toISOString(),
       });
       $("#coSuccessMsg").textContent = `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`;
       $("#bagBadge").hidden = false;
