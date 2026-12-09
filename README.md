@@ -13,7 +13,11 @@ python3 -m http.server 8080
 
 ## Configurar (js/config.js)
 
-- `plans`: nombre, descripción, dispositivos y precios de Basic / Pro / Enterprise. Usa los mismos que en la app (Admin > Planes).
+- `plans`: nombre, descripción, precios y funciones (lista con ✓) de Basic / Pro / Enterprise. Usa los mismos precios que en la app (Admin > Planes).
+  - Basic: cotizaciones, trabajos y facturas.
+  - Pro: todas las funciones de la app, excepto Finanzas.
+  - Enterprise: todo, con Finanzas.
+- La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye.
 - `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas").
 - `appUrl`: dirección de la app; activa el enlace "Entrar a BizControl".
 - `orderEndpoint`: URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, la solicitud se envía por correo a `salesEmail`.

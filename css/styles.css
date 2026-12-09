@@ -280,7 +280,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .plan__note { font-size: 13px; color: var(--gray-2); min-height: 20px; }
 .plan ul { list-style: none; padding: 0; margin: 24px 0 32px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; flex: 1; }
 .plan li { display: flex; gap: 10px; }
-.plan li::before { content: "✓"; color: var(--blue); font-weight: 700; }
+.plan li::before { content: "✓"; color: var(--blue); font-weight: 700; flex: none; }
+.plan__includes { margin-top: 24px; font-size: 15px; font-weight: 600; }
+.plan__includes + ul { margin-top: 12px; }
 .plan .btn { width: 100%; }
 .plan__trial { display: block; text-align: center; margin-top: 14px; color: var(--blue); font-size: 15px; }
 .plan__trial:hover { text-decoration: underline; }
@@ -297,6 +299,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .compare .yes { color: var(--blue); font-weight: 700; }
 .compare .no { color: var(--line); }
 
+/* Etiqueta del plan que incluye una función (en las secciones de producto) */
+.tier-tag { display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(51, 97, 255, .1); color: var(--blue); }
+.section--dark .tier-tag { background: rgba(255, 255, 255, .12); color: #fff; }
+.tile .tier-tag { margin-bottom: 12px; }
+
 /* ---------- FAQ ---------- */
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { list-style: none; cursor: pointer; padding: 24px 40px 24px 0; font-size: 21px; font-weight: 600; position: relative; }
@@ -304,6 +311,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .faq summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 300; color: var(--blue); transition: transform .3s var(--ease); }
 .faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
 .faq details p { padding: 0 0 24px; color: var(--gray-3); font-size: 17px; }
+.faq details p a { color: var(--blue); }
+.faq details p a:hover { text-decoration: underline; }
 
 /* ---------- Final CTA ---------- */
 .final-cta { background: radial-gradient(70% 60% at 50% 100%, rgba(51, 97, 255, .28), transparent), #000; }
