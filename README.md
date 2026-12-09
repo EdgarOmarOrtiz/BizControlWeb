@@ -29,3 +29,11 @@ cp ../bizcontrol/bizcontrol-saas/app/globals.css screens-src/app.css   # si camb
 python3 -m http.server 8765 &
 node screens-src/capture.js
 ```
+
+## Video anuncio
+
+`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La imagen de portada del video es `assets/video/bizcontrol-anuncio-poster.jpg`. Para cambiar el video, reemplaza el MP4 (con `-movflags +faststart` para que empiece rápido) y regenera la portada:
+
+```bash
+ffmpeg -ss 3 -i assets/video/bizcontrol-anuncio.mp4 -frames:v 1 -vf scale=1280:-1 -q:v 3 assets/video/bizcontrol-anuncio-poster.jpg
+```

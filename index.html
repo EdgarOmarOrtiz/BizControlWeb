@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BizControl — Gestión para contratistas</title>
-  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para contratistas. Muestra pantallas de cotizaciones, proyectos, calendario, finanzas y cobros, con planes Basic, Pro y Enterprise y un panel para solicitar una cuenta. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
+  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para contratistas. Incluye un video anuncio de 35 segundos y muestra pantallas de cotizaciones, proyectos, calendario, finanzas y cobros, con planes Basic, Pro y Enterprise y un panel para solicitar una cuenta. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
   <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta. Todo en una app para contratistas." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
@@ -79,6 +79,7 @@
           <a href="#planes" class="btn" data-buy>Comprar</a>
           <a href="#cotizaciones" class="btn btn--ghost">Más información</a>
         </div>
+        <a href="#video" class="hero__watch" data-watch>Ver el anuncio <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/></svg></a>
       </div>
 
       <div class="hero__stage">
@@ -91,6 +92,23 @@
         <div class="hero__phone parallax" data-speed="0.14">
           <div class="phone"><img src="assets/screens/resumen-movil.png" alt="BizControl en el teléfono" width="390" height="844" /></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== Video ===== -->
+    <section class="section section--dark video-section" id="video">
+      <div class="container center">
+        <p class="eyebrow eyebrow--blue reveal">Míralo en acción</p>
+        <h2 class="section-headline reveal">BizControl en 35 segundos.</h2>
+      </div>
+      <div class="video-frame reveal">
+        <video id="promoVideo" controls playsinline preload="metadata" poster="assets/video/bizcontrol-anuncio-poster.jpg" width="1920" height="1080" aria-label="Anuncio de BizControl">
+          <source src="assets/video/bizcontrol-anuncio.mp4" type="video/mp4" />
+          Tu navegador no puede reproducir este video. <a href="assets/video/bizcontrol-anuncio.mp4">Descárgalo aquí</a>.
+        </video>
+        <button class="video-frame__play" id="promoPlay" aria-label="Reproducir el anuncio">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        </button>
       </div>
     </section>
 

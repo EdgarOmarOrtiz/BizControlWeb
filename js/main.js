@@ -76,6 +76,29 @@
   }), { threshold: 0.15, rootMargin: "0px 0px -5% 0px" });
   $$(".reveal").forEach((el) => io.observe(el));
 
+  /* ---------- Video anuncio ---------- */
+  const promo = $("#promoVideo");
+  if (promo) {
+    const frame = promo.closest(".video-frame");
+    // Antes de reproducir se ve solo la portada y nuestro botón; los controles nativos aparecen al empezar
+    promo.controls = false;
+    const setPlaying = () => frame.classList.toggle("is-playing", !promo.paused || promo.currentTime > 0 && !promo.ended);
+    ["play", "pause", "ended", "seeked"].forEach((ev) => promo.addEventListener(ev, setPlaying));
+    promo.addEventListener("play", () => { promo.controls = true; });
+    promo.addEventListener("ended", () => { promo.controls = false; promo.load(); }); // vuelve a la portada
+    const playPromo = () => { const p = promo.play(); if (p) p.catch(() => {}); };
+    $("#promoPlay").addEventListener("click", playPromo);
+    promo.addEventListener("click", () => { if (!promo.controls) playPromo(); });
+    // "Ver el anuncio" en la portada: baja hasta el video y lo reproduce
+    $$("[data-watch]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      frame.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      playPromo();
+    }));
+    // Se pausa solo si el usuario se aleja del video
+    new IntersectionObserver(([en]) => { if (!en.isIntersecting && !promo.paused) promo.pause(); }, { threshold: 0.25 }).observe(promo);
+  }
+
   /* ---------- Contadores ---------- */
   const animateCount = (el) => {
     const target = +el.dataset.count, pre = el.dataset.prefix || "", suf = el.dataset.suffix || "";
