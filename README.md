@@ -1,6 +1,6 @@
 # BizControl: portal de venta
 
-Página de venta de **BizControl** (gestión para contratistas), con un estilo inspirado en las páginas de producto de Apple. Las capturas salen de la app real (`EdgarOmarOrtiz/BizControl`), con su hoja de estilos, su fuente y datos de ejemplo.
+Página de venta de **BizControl** (gestión para negocios de todo tipo), con un estilo inspirado en las páginas de producto de Apple. Las capturas salen de la app real (`EdgarOmarOrtiz/BizControl`), con su hoja de estilos, su fuente y datos de ejemplo.
 
 Sitio estático (HTML + CSS + JS), sin build.
 
