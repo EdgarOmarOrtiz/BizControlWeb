@@ -4,6 +4,8 @@ Página de venta de **BizControl** (gestión para negocios de todo tipo), con un
 
 Sitio estático (HTML + CSS + JS), sin build.
 
+Cada vez que cambies `css/` o `js/`, sube el número `?v=` de esos archivos en `index.html` para que los navegadores descarguen la versión nueva.
+
 ## Ver en local
 
 ```bash
