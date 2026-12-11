@@ -10,11 +10,19 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const money = (n) => { const v = Math.round(n * 100) / 100; return "$" + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Usuarios de cada plan (config.js: `users` y `extraUser`)
+  const usersLabel = (p) => (p.users === 1 ? "1 usuario" : `Hasta ${p.users} usuarios`);
+  const extraLabel = (p) => (p.extraUser ? `+${money(p.extraUser)}/mes por usuario adicional` : "");
+
   // Funciones de la app. `from`: el plan más bajo que la incluye; los planes siguientes también la tienen.
+  // `v`: un valor por plan, en lugar de ✓ / —.
   const COMPARE = [
+    { group: "Usuarios" },
+    { f: "Usuarios incluidos", v: PLANS.map((p) => String(p.users)) },
+    { f: "Usuario adicional", v: PLANS.map((p) => (p.extraUser ? `+${money(p.extraUser)}/mes` : 0)) },
     { group: "Ventas" },
     { f: "Cotizaciones por horas o precio fijo", from: "basic" },
     { f: "PDF personalizable con tu logo", from: "basic" },
@@ -203,6 +211,7 @@
           <p class="plan__desc">${esc(p.desc)}</p>
           <p class="plan__price">${money(priceOf(p))}<small>${perOf()}</small></p>
           <p class="plan__note">${note}</p>
+          <p class="plan__users"><b>${usersLabel(p)}</b>${p.extraUser ? `<small>${extraLabel(p)}</small>` : ""}</p>
           ${p.includes ? `<p class="plan__includes">Todo lo de ${esc(p.includes)}, más:</p>` : ""}
           <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
           <button class="btn" data-buy-plan="${esc(p.code)}">Comprar</button>
@@ -224,7 +233,7 @@
       <tbody>
         ${COMPARE.map((r) => r.group
           ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
-          : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
+          : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(r.v ? r.v[i] : i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
         <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${esc(p.code)}">Comprar</button></td>`).join("")}</tr>
       </tbody>
     </table>`;
@@ -240,7 +249,7 @@
       <input type="radio" name="coPlan" value="${esc(p.code)}" />
       <span>
         <span class="row"><b>BizControl ${esc(p.name)}</b><b class="co-plan-price" data-plan="${esc(p.code)}"></b></span>
-        <small>${esc(p.desc)}</small>
+        <small>${usersLabel(p)}${p.extraUser ? ` (${extraLabel(p)})` : ""} · ${esc(p.desc)}</small>
       </span>
     </label>`).join("");
 
@@ -323,6 +332,7 @@
       ${c.phone ? `<div><span>Teléfono</span><span>${esc(c.phone)}</span></div>` : ""}
       <div><span>Negocio</span><span>${esc(c.trade)}</span></div>
       <div><span>Plan</span><span>BizControl ${esc(p.name)}</span></div>
+      <div><span>Usuarios</span><span>${usersLabel(p)}${p.extraUser ? `; ${extraLabel(p)}` : ""}</span></div>
       <div><span>Total</span><span>${money(priceOf(p))}${perOf()}</span></div>`;
   };
 
@@ -337,6 +347,7 @@
     const body = [
       `Empresa: ${c.biz}`, `Nombre: ${c.name}`, `Correo: ${c.email}`, `Teléfono: ${c.phone || "-"}`, `Negocio: ${c.trade}`,
       `Plan: ${order.planName} (${order.plan}) · ${order.interval === "year" ? "anual" : "mensual"} · ${money(order.price)}`,
+      `Usuarios incluidos: ${order.users}${order.extraUserPrice ? ` (+${money(order.extraUserPrice)}/mes por usuario adicional)` : ""}`,
     ].join("\n");
     window.location.href = `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("Nueva cuenta BizControl: " + c.biz)}&body=${encodeURIComponent(body)}`;
   };
@@ -349,7 +360,8 @@
     try {
       await submitOrder({
         plan: p.code, planName: p.name, interval: state.cycle === "yearly" ? "year" : "month",
-        price: priceOf(p), customer: state.customer, createdAt: new Date().toISOString(),
+        price: priceOf(p), users: p.users, extraUserPrice: p.extraUser || 0,
+        customer: state.customer, createdAt: new Date().toISOString(),
       });
       $("#coSuccessMsg").textContent = `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`;
       $("#bagBadge").hidden = false;
