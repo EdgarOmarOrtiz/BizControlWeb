@@ -16,8 +16,9 @@ window.BIZ_CONFIG = {
   // una función serverless o una ruta /api/leads de la app.
   orderEndpoint: "",
 
-  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes).
-  // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Enterprise: todo, con Finanzas.
+  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes); Business usa el código "enterprise".
+  // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Business: todo, con Finanzas.
+  // `users`: usuarios incluidos. `extraUser`: precio al mes de cada usuario por encima de `users` (sin él, no se pueden añadir).
   // `includes` muestra "Todo lo de <plan>, más:" antes de la lista de funciones (cada una con ✓).
   // La tabla "Compara los planes" está en main.js (COMPARE); si mueves una función de plan, cámbiala en los dos.
   // Los precios son de referencia: pon aquí los mismos que publiques en la app.
@@ -25,7 +26,7 @@ window.BIZ_CONFIG = {
     {
       code: "basic", name: "Basic", icon: "B", grad: "linear-gradient(135deg,#7b9bff,#3361ff)",
       desc: "Para empezar: cotizaciones, trabajos y facturas.",
-      month: 29, year: 290,
+      month: 24.99, year: 249.90, users: 1,
       features: [
         "Cotizaciones por horas o precio fijo",
         "PDF con tu logo",
@@ -38,7 +39,7 @@ window.BIZ_CONFIG = {
     {
       code: "pro", name: "Pro", icon: "P", grad: "linear-gradient(135deg,#3361ff,#7b5cfa)", featured: true,
       desc: "Para equipos: todas las funciones, excepto Finanzas.",
-      month: 59, year: 590,
+      month: 49.99, year: 499.90, users: 5,
       includes: "Basic",
       features: [
         "Calendario por día, semana o mes para visibilidad de ventas",
@@ -49,9 +50,9 @@ window.BIZ_CONFIG = {
       ],
     },
     {
-      code: "enterprise", name: "Enterprise", icon: "E", grad: "linear-gradient(135deg,#34d399,#0a9f5a)",
+      code: "enterprise", name: "Business", icon: "Bz", grad: "linear-gradient(135deg,#34d399,#0a9f5a)",
       desc: "Todo BizControl, con Finanzas para saber cuánto ganas.",
-      month: 119, year: 1190,
+      month: 99.99, year: 999.90, users: 15, extraUser: 5,
       includes: "Pro",
       features: [
         "Finanzas: ventas, beneficio y margen real",
