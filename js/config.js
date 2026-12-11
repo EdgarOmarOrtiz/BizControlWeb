@@ -16,8 +16,8 @@ window.BIZ_CONFIG = {
   // una función serverless o una ruta /api/leads de la app.
   orderEndpoint: "",
 
-  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes); Business usa el código "enterprise".
-  // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Business: todo, con Finanzas.
+  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes); Premium usa el código "enterprise".
+  // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Premium: todo, con Finanzas.
   // `users`: usuarios incluidos. `extraUser`: precio al mes de cada usuario por encima de `users` (sin él, no se pueden añadir).
   // `includes` muestra "Todo lo de <plan>, más:" antes de la lista de funciones (cada una con ✓).
   // La tabla "Compara los planes" está en main.js (COMPARE); si mueves una función de plan, cámbiala en los dos.
@@ -50,7 +50,7 @@ window.BIZ_CONFIG = {
       ],
     },
     {
-      code: "enterprise", name: "Business", icon: "Bz", grad: "linear-gradient(135deg,#34d399,#0a9f5a)",
+      code: "enterprise", name: "Premium", icon: "★", grad: "linear-gradient(135deg,#34d399,#0a9f5a)",
       desc: "Todo BizControl, con Finanzas para saber cuánto ganas.",
       month: 99.99, year: 999.90, users: 15, extraUser: 5,
       includes: "Pro",

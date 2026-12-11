@@ -15,10 +15,10 @@ python3 -m http.server 8080
 
 ## Configurar (js/config.js)
 
-- `plans`: nombre, descripción, precios, usuarios y funciones (lista con ✓) de Basic / Pro / Business. Usa los mismos precios que en la app (Admin > Planes).
+- `plans`: nombre, descripción, precios, usuarios y funciones (lista con ✓) de Basic / Pro / Premium. Usa los mismos precios que en la app (Admin > Planes).
   - Basic ($24.99/mes, 1 usuario): cotizaciones, trabajos y facturas.
   - Pro ($49.99/mes, hasta 5 usuarios): todas las funciones de la app, excepto Finanzas.
-  - Business ($99.99/mes, hasta 15 usuarios y después +$5/mes por usuario): todo, con Finanzas. Su código es `enterprise`, el mismo de la app.
+  - Premium ($99.99/mes, hasta 15 usuarios y después +$5/mes por usuario): todo, con Finanzas. Su código es `enterprise`, el mismo de la app.
   - `users` es el número de usuarios incluidos y `extraUser` el precio al mes de cada usuario adicional. El precio anual (`year`) equivale a 10 meses ("2 meses gratis").
 - La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye.
 - `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas").
