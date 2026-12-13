@@ -48,7 +48,6 @@
     { f: "Exportación de datos", from: "pro" },
     { f: "Español e inglés", from: "basic" },
     { f: "App web: funciona en cualquier navegador", from: "basic" },
-    { f: "Instalable en iPhone, iPad y Android", from: "basic" },
   ];
   const tierOf = (code) => Math.max(0, PLANS.findIndex((p) => p.code === code));
 
