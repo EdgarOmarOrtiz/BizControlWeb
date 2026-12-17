@@ -6,7 +6,8 @@
 <!-- Cada escena se dibuja según el tiempo t (segundos): render.js llama a window.render(t) cuadro por cuadro.
      Las pantallas son copias de la app real (video-src/screens, ver snapshot.js) y se animan por dentro:
      líneas que aparecen, totales que cuentan, la tarjeta que se arrastra, la nota que se escribe, el pago, etc.
-     Abre este archivo con ?t=12 para ver un momento concreto, o ?play para verlo en tiempo real. -->
+     Abre este archivo con ?t=12 para ver un momento concreto, o ?play para verlo en tiempo real.
+     Con ?lang=en sale en inglés: títulos de TEXT.en, textos animados de STR.en y pantallas de screens/en (translate-screens.js). -->
 <style>
   @font-face { font-family: "Poppins"; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2) format("woff2"); }
   @font-face { font-family: "Poppins"; font-weight: 500; src: url(../assets/fonts/poppins-latin-500-normal.woff2) format("woff2"); }
@@ -113,6 +114,62 @@
 </div>
 
 <script>
+  // ---------- Idioma: ?lang=en para la versión en inglés ----------
+  const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es';
+  document.documentElement.lang = LANG;
+  // Títulos de cada escena en inglés (en español quedan los del HTML): [línea 1, línea 2, texto]
+  const TEXT = { en: {
+    's-intro': ['Your business.', 'In control.'],
+    's-cotizar': ['Quote in', 'seconds.', 'Hours × rate or a fixed price, with materials from your inventory and sales tax added instantly.'],
+    's-proyectos': ['Every project.', 'Under control.', 'From accepted quote to finished job, in 4 steps.'],
+    's-agenda': ['Your team,', 'organized.', 'By day, week or month. Each employee sees only their own jobs.'],
+    's-notas': ['Site notes.', 'And photos.', 'Your team logs notes and photos for every job from their phone.'],
+    's-pago': ['Get paid', 'your way.', 'Card, ATH Móvil or PayPal, with a link over WhatsApp. Your customer lets you know if they paid another way.'],
+    's-asistente': ['Your AI', 'assistant.', 'Drafts your follow-ups and payment reminders. You review them and decide what goes out.'],
+    's-finanzas': ['Your finances.', 'Clear.', "Sales, profit, what you're owed and your cash, always up to date."],
+    end: ['<span class="grad">First month free</span> on every plan.', 'From $24.99 a month', 'Puerto Rico and the United States · English | Español'],
+  } }[LANG];
+  if (TEXT) {
+    for (const [id, [l1, l2, p]] of Object.entries(TEXT)) {
+      const sc = document.getElementById(id);
+      if (!sc) continue;
+      sc.querySelector('.l1').textContent = l1;
+      sc.querySelector('.l2').textContent = l2;
+      if (p) sc.querySelector('.top p, .side p').textContent = p;
+    }
+    const [offer, price, foot] = TEXT.end;
+    document.querySelector('.end__offer').innerHTML = offer;
+    document.querySelector('.end__price').textContent = price;
+    document.querySelector('.end__foot').textContent = foot;
+  }
+  // Textos que cambian las animaciones dentro de las pantallas (y los que buscan para encontrar cada elemento)
+  const STR = {
+    es: {
+      labor: 'Mano de obra', laborRe: /^Mano de obra:/, mat: 'Total materiales', matRe: /^Total materiales/, calcRe: /^Calculado:/,
+      calc: (s, m, l) => `Calculado: ${s} (partidas ${m} + mano de obra ${l})`, totals: (s, i) => `Subtotal ${s} · Descuento $0.00 · IVU ${i}`,
+      saveQuote: 'Guardar cotización', quoteSaved: '✓ Cotización guardada', complete: 'Completar',
+      periodRe: /en este periodo/, period: '3 en este periodo',
+      note: 'Instalamos los gabinetes y el tope. Mañana: fregadero y grifería. El cliente aprobó el color.',
+      noteBy: 'José Medina · 12/17/2026, 3:40 p. m.', saveNoteRe: /^Guardar minuta/, addPhotos: 'Agregar fotos', pickPhotos: 'Tomar o elegir fotos',
+      photoAt: (i) => `José Medina · 3:4${2 + i} p. m.`, notes: (n) => `Minutas (${n})`, photos: 'Fotos', photos4: 'Fotos (4)',
+      payRe: /^Pagar con tarjeta/, pay: 'Pagar con tarjeta', processing: 'Procesando…', received: '✓ Pago recibido',
+      paidToday: 'Pagada hoy · ¡Gracias!', paid: 'Pagada', pending: 'Pendiente',
+      emailRe: /^Enviar por correo/, email: 'Enviar por correo', sent: '✓ Enviado', confirmRe: /^Confirmar y registrar/, confirm: 'Confirmar y registrar', recorded: '✓ Pago registrado',
+    },
+    en: {
+      labor: 'Labor', laborRe: /^Labor:/, mat: 'Materials total', matRe: /^Materials total/, calcRe: /^Calculated:/,
+      calc: (s, m, l) => `Calculated: ${s} (items ${m} + labor ${l})`, totals: (s, i) => `Subtotal ${s} · Discount $0.00 · Sales tax ${i}`,
+      saveQuote: 'Save quote', quoteSaved: '✓ Quote saved', complete: 'Complete',
+      periodRe: /this period/, period: '3 this period',
+      note: 'Cabinets and countertop installed. Tomorrow: sink and faucet. The customer approved the color.',
+      noteBy: 'José Medina · 12/17/2026, 3:40 PM', saveNoteRe: /^Save note/, addPhotos: 'Add photos', pickPhotos: 'Take or choose photos',
+      photoAt: (i) => `José Medina · 3:4${2 + i} PM`, notes: (n) => `Notes (${n})`, photos: 'Photos', photos4: 'Photos (4)',
+      payRe: /^Pay by card/, pay: 'Pay by card', processing: 'Processing…', received: '✓ Payment received',
+      paidToday: 'Paid today · Thank you!', paid: 'Paid', pending: 'Pending',
+      emailRe: /^Send by email/, email: 'Send by email', sent: '✓ Sent', confirmRe: /^Confirm and record/, confirm: 'Confirm and record', recorded: '✓ Payment recorded',
+    },
+  }[LANG];
+
   // Cortes alineados con la música (entrada hasta 3.5 s, golpe final en 30 s)
   const SCENES = [
     ['s-intro', 0, 3.5],
@@ -156,11 +213,11 @@
     $$('details', D).forEach((d) => d.removeAttribute('open'));
     const secs = $$('form > section', D);
     const hours = $('.grid3 input', secs[1]);
-    const labor = byText(D, 'small', /^Mano de obra:/);
-    const matTot = byText(D, 'small', /^Total materiales/);
+    const labor = byText(D, 'small', STR.laborRe);
+    const matTot = byText(D, 'small', STR.matRe);
     const mats = $$('.mat', D).map((el) => ({ el, v: +$('.mat-total', el).textContent.replace(/[$,]/g, '') }));
     const tot = $('.totals', D), [totS, totM] = $$('small', tot), totB = $('b', tot), btn = $('button', tot);
-    const calc = byText(D, 'small', /^Calculado:/);
+    const calc = byText(D, 'small', STR.calcRe);
     totM.style.visibility = 'hidden';
     scroll(D, 0);
     const y0 = docTop(D, secs[1]) - 70;
@@ -171,14 +228,14 @@
       let m = 0;
       mats.forEach(({ el, v }, i) => { const k = ease((l - 1.2 - 0.55 * i) / 0.45); pop(el, k); m += v * k; });
       const sub = lab + m, iv = sub * 0.115;
-      labor.textContent = 'Mano de obra: ' + money(lab);
-      matTot.textContent = 'Total materiales: ' + money(m);
-      if (calc) calc.textContent = `Calculado: ${money(sub)} (partidas ${money(m)} + mano de obra ${money(lab)})`;
+      labor.textContent = STR.labor + ': ' + money(lab);
+      matTot.textContent = STR.mat + ': ' + money(m);
+      if (calc) calc.textContent = STR.calc(money(sub), money(m), money(lab));
       totB.textContent = 'Total ' + money(sub + iv);
-      totS.textContent = `Subtotal ${money(sub)} · Descuento $0.00 · IVU ${money(iv)}`;
+      totS.textContent = STR.totals(money(sub), money(iv));
       scroll(D, y0 + (y1 - y0) * inout((l - 1.0) / 1.9));
-      if (l < 3.4) { undo(btn, 'Guardar cotización'); press(btn, l, 3.2); }
-      else { done(btn, '✓ Cotización guardada'); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 3.4) / 0.3)})`; }
+      if (l < 3.4) { undo(btn, STR.saveQuote); press(btn, l, 3.2); }
+      else { done(btn, STR.quoteSaved); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 3.4) / 0.3)})`; }
     };
   };
 
@@ -201,7 +258,7 @@
       if (!dropped && card.parentElement !== from) from.insertBefore(card, $('.job-card', from));
       cnt(from).textContent = dropped ? n1 - 1 : n1;
       cnt(to).textContent = dropped ? n2 + 1 : n2;
-      if (btn) btn.textContent = dropped ? 'Completar' : btnText;
+      if (btn) btn.textContent = dropped ? STR.complete : btnText;
       cards.forEach((list, c) => list.forEach((el, r) => {
         if (el === card) return;
         let y = 0;
@@ -228,7 +285,7 @@
     const sel = $('select[name=emp]', D);
     const y = docTop(D, $('.cal-bar', D)) - 110;
     const jv = [...sel.options].find((o) => o.textContent === 'José Medina').value;
-    const n = byText(D, 'small', /en este periodo/), nText = n.textContent;
+    const n = byText(D, 'small', STR.periodRe), nText = n.textContent;
     return (l) => {
       scroll(D, y);
       const f = ease((l - 1.75) / 0.4);
@@ -240,7 +297,7 @@
       sel.value = l < 1.6 ? '' : jv;
       const ring = Math.sin(clamp((l - 1.4) / 0.6) * Math.PI);
       sel.style.boxShadow = ring > 0.01 ? `0 0 0 ${4 * ring}px rgba(51,97,255,.5)` : '';
-      n.textContent = l < 1.75 ? nText : '3 en este periodo';
+      n.textContent = l < 1.75 ? nText : STR.period;
     };
   };
 
@@ -254,18 +311,18 @@
 
   // Notas: se escribe una minuta, se guarda y luego aparecen las fotos del trabajo
   ANIM['s-notas'] = (D) => {
-    const TEXT = 'Instalamos los gabinetes y el tope. Mañana: fregadero y grifería. El cliente aprobó el color.';
-    const ta = $('textarea', D), btn = byText(D, 'button', /^Guardar minuta/);
+    const NOTE = STR.note;
+    const ta = $('textarea', D), btn = byText(D, 'button', STR.saveNoteRe);
     const list = $('.list', D), old = $('.row-card', list);
     const nw = old.cloneNode(true);
-    $('.note', nw).textContent = TEXT;
-    $('.between small', nw).textContent = 'José Medina · 12/17/2026, 3:40 p. m.';
+    $('.note', nw).textContent = NOTE;
+    $('.between small', nw).textContent = STR.noteBy;
     list.insertBefore(nw, old);
     const chips = $$('.chips a', D), chMin = chips[1], chFot = chips[2];
     const minutas = chips[0].parentElement.nextElementSibling;
     const fotos = D.createElement('div');
     fotos.className = 'stack';
-    fotos.innerHTML = `<div class="card stack"><b>Agregar fotos</b><button type="button" class="ghost block">Tomar o elegir fotos</button></div><div class="photos">${PHOTOS.map((src, i) => `<figure class="photo"><img src="${src}" alt=""><figcaption><small>José Medina · 3:4${2 + i} p. m.</small></figcaption></figure>`).join('')}</div>`;
+    fotos.innerHTML = `<div class="card stack"><b>${STR.addPhotos}</b><button type="button" class="ghost block">${STR.pickPhotos}</button></div><div class="photos">${PHOTOS.map((src, i) => `<figure class="photo"><img src="${src}" alt=""><figcaption><small>${STR.photoAt(i)}</small></figcaption></figure>`).join('')}</div>`;
     minutas.after(fotos);
     const figs = $$('.photo', fotos);
     minutas.style.display = 'none';
@@ -274,15 +331,15 @@
     minutas.style.display = '';
     return (l) => {
       scroll(D, yP * inout((l - 2.75) / 0.6));
-      const n = Math.round(TEXT.length * clamp((l - 0.3) / 1.4));
-      ta.value = l < 2.0 ? TEXT.slice(0, n) : '';
+      const n = Math.round(NOTE.length * clamp((l - 0.3) / 1.4));
+      ta.value = l < 2.0 ? NOTE.slice(0, n) : '';
       press(btn, l, 1.8);
       nw.style.display = l < 2.0 ? 'none' : '';
       pop(nw, ease((l - 2.0) / 0.4));
-      chMin.textContent = l < 2.0 ? 'Minutas (1)' : 'Minutas (2)';
+      chMin.textContent = STR.notes(l < 2.0 ? 1 : 2);
       const f = l >= 2.65;
       chMin.classList.toggle('on', !f); chFot.classList.toggle('on', f);
-      chFot.textContent = l >= 2.9 ? 'Fotos (4)' : 'Fotos';
+      chFot.textContent = l >= 2.9 ? STR.photos4 : STR.photos;
       minutas.style.display = f ? 'none' : '';
       fotos.style.display = f ? '' : 'none';
       fotos.style.opacity = ease((l - 2.65) / 0.25);
@@ -292,7 +349,7 @@
 
   // Cobro: el cliente paga con tarjeta, "Procesando…" y "Pago recibido"
   ANIM['s-pago'] = (D) => {
-    const btn = byText(D, 'button', /^Pagar con tarjeta/);
+    const btn = byText(D, 'button', STR.payRe);
     const big = $('.big', D), sm = big.nextElementSibling, smText = sm.textContent;
     const pill = $('.pill', D), pillCls = pill.className;
     const bal = byText(D, '.between', /^Balance/), balV = bal && bal.lastElementChild, balText = balV && balV.textContent;
@@ -301,14 +358,14 @@
     return (l) => {
       scroll(D, yb * inout((l - 0.4) / 0.8) * (1 - inout((l - 2.45) / 0.5)));
       press(btn, l, 1.35);
-      if (l < 1.5) undo(btn, 'Pagar con tarjeta');
-      else if (l < 2.25) btn.innerHTML = `<span style="display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-3px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;transform:rotate(${l * 900}deg)"></span>Procesando…`;
-      else { done(btn, '✓ Pago recibido'); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 2.25) / 0.3)})`; }
+      if (l < 1.5) undo(btn, STR.pay);
+      else if (l < 2.25) btn.innerHTML = `<span style="display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-3px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;transform:rotate(${l * 900}deg)"></span>${STR.processing}`;
+      else { done(btn, STR.received); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 2.25) / 0.3)})`; }
       const paid = l >= 2.25;
       big.style.color = paid ? GREEN : '';
       big.style.transform = `scale(${1 + 0.08 * Math.sin(clamp((l - 2.75) / 0.4) * Math.PI)})`;
-      sm.textContent = paid ? 'Pagada hoy · ¡Gracias!' : smText;
-      pill.textContent = paid ? 'Pagada' : 'Pendiente';
+      sm.textContent = paid ? STR.paidToday : smText;
+      pill.textContent = paid ? STR.paid : STR.pending;
       pill.className = paid ? 'pill p-done' : pillCls;
       if (balV) balV.textContent = paid ? '$0.00' : balText;
     };
@@ -320,8 +377,8 @@
     const cards = $$('.row-card', D).slice(0, 4);
     const msg = $('.note', cards[1]), full = msg.textContent;
     msg.style.minHeight = msg.offsetHeight + 'px';
-    const send = byText(cards[1], 'button', /^Enviar por correo/);
-    const conf = byText(cards[0], 'button', /^Confirmar y registrar/);
+    const send = byText(cards[1], 'button', STR.emailRe);
+    const conf = byText(cards[0], 'button', STR.confirmRe);
     const count = $('.tabs .count', D), cText = +count.textContent;
     const y = docTop(D, $('section h2', D)) - 95;
     return (l) => {
@@ -329,8 +386,8 @@
       cards.forEach((c, i) => pop(c, ease((l - 0.2 - i * 0.15) / 0.45)));
       const n = Math.round(full.length * clamp((l - 0.7) / 1.6));
       msg.textContent = full.slice(0, n) + (n < full.length && l > 0.7 ? '▍' : '');
-      if (l < 2.7) { undo(send, 'Enviar por correo'); press(send, l, 2.5); } else done(send, '✓ Enviado');
-      if (l < 3.15) { undo(conf, 'Confirmar y registrar'); press(conf, l, 2.95); } else done(conf, '✓ Pago registrado');
+      if (l < 2.7) { undo(send, STR.email); press(send, l, 2.5); } else done(send, STR.sent);
+      if (l < 3.15) { undo(conf, STR.confirm); press(conf, l, 2.95); } else done(conf, STR.recorded);
       count.textContent = l < 2.7 ? cText : l < 3.15 ? cText - 1 : cText - 2;
     };
   };
@@ -366,7 +423,7 @@
       await Promise.all($$('img', D).map((i) => i.decode().catch(() => {})));
       res();
     }, { once: true });
-    f.src = f.dataset.src;
+    f.src = LANG === 'en' ? f.dataset.src.replace('screens/', 'screens/en/') : f.dataset.src;
   }))).then(() => document.fonts.ready).then(() => Promise.all($$('img').map((i) => i.decode().catch(() => {}))));
 
   const blurIn = (node, k, dy = 24) => {

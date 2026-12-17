@@ -6,7 +6,12 @@
   "use strict";
 
   const CFG = window.BIZ_CONFIG || {};
-  const PLANS = (CFG.plans || []).slice(); // config.js de respaldo; loadPlans() los cambia por los de la app
+  // Idioma de la página: index.html (español) o en/index.html (inglés). t("español", "English")
+  const EN = document.documentElement.lang === "en";
+  const t = (es, en) => (EN ? en : es);
+  // En inglés, nombre, descripción y funciones de cada plan salen de config.js (plansEn); precios y usuarios, de la app
+  const localize = (p) => (EN && CFG.plansEn && CFG.plansEn[p.code] ? { ...p, ...CFG.plansEn[p.code] } : p);
+  const PLANS = (CFG.plans || []).map(localize); // config.js de respaldo; loadPlans() los cambia por los de la app
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,64 +21,64 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // Usuarios de cada plan (config.js: `users` y `extraUser`)
-  const usersLabel = (p) => (p.users === 1 ? "1 usuario" : `Hasta ${p.users} usuarios`);
-  const extraLabel = (p) => (p.extraUser ? `+${money(p.extraUser)}/mes por usuario adicional` : "");
+  const usersLabel = (p) => (p.users === 1 ? t("1 usuario", "1 user") : t(`Hasta ${p.users} usuarios`, `Up to ${p.users} users`));
+  const extraLabel = (p) => (p.extraUser ? t(`+${money(p.extraUser)}/mes por usuario adicional`, `+${money(p.extraUser)}/mo per additional user`) : "");
 
   // Funciones de la app. `from`: el plan más bajo que la incluye; los planes siguientes también la tienen.
   // `v`: un valor por plan, en lugar de ✓ / —.
   const COMPARE = [
-    { group: "Usuarios" },
-    { f: "Usuarios incluidos", v: () => PLANS.map((p) => String(p.users)) },
-    { f: "Usuario adicional", v: () => PLANS.map((p) => (p.extraUser ? `+${money(p.extraUser)}/mes` : 0)) },
-    { group: "Ventas" },
-    { f: "Cotizaciones por horas o precio fijo", from: "basic" },
-    { f: "PDF personalizable con tu logo", from: "basic" },
-    { f: "Directorio de clientes con historial", from: "basic" },
-    { f: "Cotizaciones hechas por empleados", from: "pro" },
-    { group: "Trabajos" },
-    { f: "Tablero de proyectos en 4 pasos", from: "basic" },
-    { f: "Minutas y fotos por trabajo", from: "basic" },
-    { f: "Calendario por día, semana o mes", from: "pro" },
-    { f: "Equipo con acceso propio", from: "pro" },
-    { f: "Control de inventario", from: "pro" },
-    { group: "Facturas y cobros" },
-    { f: "Facturas con enlace de pago", from: "basic" },
-    { f: "ATH Móvil, PayPal y tarjeta (Stripe)", from: "basic" },
-    { f: "Envío del enlace por WhatsApp", from: "basic" },
-    { f: "Efectivo, cheque y transferencia", from: "basic" },
-    { f: "Aviso del cliente: «ya pagué»", from: "basic" },
-    { f: "Historial de pagos con fecha y hora", from: "basic" },
-    { group: "Asistente con IA" },
-    { f: "Seguimiento de cotizaciones y recordatorios de cobro", v: () => PLANS.map(() => "Complemento") },
-    { group: "Finanzas" },
-    { f: "Ventas, beneficio y margen real", from: "enterprise" },
-    { f: "Flujo de caja y cuentas por cobrar", from: "enterprise" },
-    { f: "Rentabilidad por cliente y por trabajo", from: "enterprise" },
-    { f: "ProfitScore: la salud de tu negocio", from: "enterprise" },
-    { f: "Informes financieros en PDF y CSV", from: "enterprise" },
-    { group: "General" },
-    { f: "Exportación de datos", from: "pro" },
-    { f: "Español e inglés", from: "basic" },
-    { f: "Modo oscuro", from: "basic" },
-    { f: "App web: funciona en cualquier navegador", from: "basic" },
+    { group: t("Usuarios", "Users") },
+    { f: t("Usuarios incluidos", "Users included"), v: () => PLANS.map((p) => String(p.users)) },
+    { f: t("Usuario adicional", "Additional user"), v: () => PLANS.map((p) => (p.extraUser ? `+${money(p.extraUser)}${t("/mes", "/mo")}` : 0)) },
+    { group: t("Ventas", "Sales") },
+    { f: t("Cotizaciones por horas o precio fijo", "Quotes by the hour or at a fixed price"), from: "basic" },
+    { f: t("PDF personalizable con tu logo", "Customizable PDF with your logo"), from: "basic" },
+    { f: t("Directorio de clientes con historial", "Customer directory with history"), from: "basic" },
+    { f: t("Cotizaciones hechas por empleados", "Quotes made by employees"), from: "pro" },
+    { group: t("Trabajos", "Jobs") },
+    { f: t("Tablero de proyectos en 4 pasos", "4-step project board"), from: "basic" },
+    { f: t("Minutas y fotos por trabajo", "Notes and photos for each job"), from: "basic" },
+    { f: t("Calendario por día, semana o mes", "Calendar by day, week or month"), from: "pro" },
+    { f: t("Equipo con acceso propio", "Team members with their own login"), from: "pro" },
+    { f: t("Control de inventario", "Inventory control"), from: "pro" },
+    { group: t("Facturas y cobros", "Invoices and payments") },
+    { f: t("Facturas con enlace de pago", "Invoices with a payment link"), from: "basic" },
+    { f: t("ATH Móvil, PayPal y tarjeta (Stripe)", "ATH Móvil, PayPal and card (Stripe)"), from: "basic" },
+    { f: t("Envío del enlace por WhatsApp", "Send the link by WhatsApp"), from: "basic" },
+    { f: t("Efectivo, cheque y transferencia", "Cash, check and bank transfer"), from: "basic" },
+    { f: t("Aviso del cliente: «ya pagué»", "Customer notice: “I already paid”"), from: "basic" },
+    { f: t("Historial de pagos con fecha y hora", "Payment history with date and time"), from: "basic" },
+    { group: t("Asistente con IA", "AI assistant") },
+    { f: t("Seguimiento de cotizaciones y recordatorios de cobro", "Quote follow-ups and payment reminders"), v: () => PLANS.map(() => t("Complemento", "Add-on")) },
+    { group: t("Finanzas", "Finances") },
+    { f: t("Ventas, beneficio y margen real", "Sales, profit and real margin"), from: "enterprise" },
+    { f: t("Flujo de caja y cuentas por cobrar", "Cash flow and accounts receivable"), from: "enterprise" },
+    { f: t("Rentabilidad por cliente y por trabajo", "Profitability by customer and by job"), from: "enterprise" },
+    { f: t("ProfitScore: la salud de tu negocio", "ProfitScore: your business health"), from: "enterprise" },
+    { f: t("Informes financieros en PDF y CSV", "Financial reports in PDF and CSV"), from: "enterprise" },
+    { group: t("General", "General") },
+    { f: t("Exportación de datos", "Data export"), from: "pro" },
+    { f: t("Español e inglés", "English and Spanish"), from: "basic" },
+    { f: t("Modo oscuro", "Dark mode"), from: "basic" },
+    { f: t("App web: funciona en cualquier navegador", "Web app: works in any browser"), from: "basic" },
   ];
   const tierOf = (code) => { const i = PLANS.findIndex((p) => p.code === code); return i < 0 ? Infinity : i; }; // si ningún plan tiene ese código, no se marca como incluido
 
   // Registro propio en la app (primer mes gratis): sin appUrl se usa la solicitud de cuenta de siempre
   const APP = (CFG.appUrl || "").replace(/\/$/, "");
   const SIGNUP = APP ? APP + "/registro" : "";
-  const TRIAL = SIGNUP && CFG.trialDays ? (CFG.trialDays === 30 ? "Primer mes gratis" : `${CFG.trialDays} días gratis`) : "";
-  const buyLabel = SIGNUP ? (TRIAL ? "Empieza gratis" : "Crear cuenta") : "Comprar";
+  const TRIAL = SIGNUP && CFG.trialDays ? (CFG.trialDays === 30 ? t("Primer mes gratis", "First month free") : t(`${CFG.trialDays} días gratis`, `${CFG.trialDays} days free`)) : "";
+  const buyLabel = SIGNUP ? (TRIAL ? t("Empieza gratis", "Start free") : t("Crear cuenta", "Create account")) : t("Comprar", "Buy");
 
   const state = { cycle: "monthly", plan: (PLANS.find((p) => p.featured) || PLANS[0] || {}).code, step: 1, customer: {} };
   const priceOf = (p, c = state.cycle) => (c === "monthly" ? p.month : p.year);
-  const perOf = (c = state.cycle) => (c === "monthly" ? "/mes" : "/año");
+  const perOf = (c = state.cycle) => (c === "monthly" ? t("/mes", "/mo") : t("/año", "/yr"));
 
   $("#year").textContent = new Date().getFullYear();
 
   /* ---------- Enlaces de contacto / login ---------- */
   const contactUrl = () => {
-    const msg = "Hola, me interesa BizControl para mi empresa.";
+    const msg = t("Hola, me interesa BizControl para mi empresa.", "Hi, I'm interested in BizControl for my business.");
     if (CFG.salesWhatsapp) return `https://wa.me/${CFG.salesWhatsapp}?text=${encodeURIComponent(msg)}`;
     return `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("BizControl")}&body=${encodeURIComponent(msg)}`;
   };
@@ -172,7 +177,7 @@
   dotsWrap.style.setProperty("--dur", G_DUR + "ms");
   cards.forEach((_, i) => {
     const b = document.createElement("button");
-    b.setAttribute("aria-label", `Ir a destacado ${i + 1}`);
+    b.setAttribute("aria-label", t(`Ir a destacado ${i + 1}`, `Go to highlight ${i + 1}`));
     b.addEventListener("click", () => { goTo(i); restartTimer(); });
     dotsWrap.appendChild(b);
   });
@@ -188,7 +193,7 @@
   const syncPlay = () => {
     playBtn.classList.toggle("is-paused", !gPlaying);
     gallery.classList.toggle("is-paused", !gPlaying);
-    playBtn.setAttribute("aria-label", gPlaying ? "Pausar" : "Reproducir");
+    playBtn.setAttribute("aria-label", gPlaying ? t("Pausar", "Pause") : t("Reproducir", "Play"));
   };
   playBtn.addEventListener("click", () => { gPlaying = !gPlaying; syncPlay(); if (gPlaying) goTo(gIndex + 1); restartTimer(); });
   syncPlay();
@@ -224,21 +229,21 @@
   // El plan se elige dentro de la app (Elige tu plan) después de crear la cuenta; el registro no recibe el plan
   const buyBtn = (p, cls) => (SIGNUP
     ? `<a class="${cls}" href="${esc(SIGNUP)}" aria-label="${esc(buyLabel)}: ${esc(p.name)}">${esc(buyLabel)}</a>`
-    : `<button class="${cls}" data-buy-plan="${esc(p.code)}">Comprar</button>`);
+    : `<button class="${cls}" data-buy-plan="${esc(p.code)}">${esc(buyLabel)}</button>`);
   const plansEl = $("#plans");
   const renderPlans = () => {
     plansEl.innerHTML = PLANS.map((p) => {
-      const note = state.cycle === "yearly" ? `Equivale a ${money(+(p.year / 12).toFixed(2))}/mes` : `o ${money(p.year)}/año`;
+      const note = state.cycle === "yearly" ? t(`Equivale a ${money(+(p.year / 12).toFixed(2))}/mes`, `Works out to ${money(+(p.year / 12).toFixed(2))}/mo`) : t(`o ${money(p.year)}/año`, `or ${money(p.year)}/yr`);
       return `
         <article class="plan ${p.featured ? "plan--featured" : ""}">
-          ${p.featured ? '<span class="plan__badge">Más popular</span>' : ""}
+          ${p.featured ? `<span class="plan__badge">${t("Más popular", "Most popular")}</span>` : ""}
           <div class="plan__icon" style="--g:${esc(safeGrad(p.grad))}">${esc(p.icon)}</div>
           <h3>${esc(p.name)}</h3>
           <p class="plan__desc">${esc(p.desc)}</p>
           <p class="plan__price">${money(priceOf(p))}<small>${perOf()}</small></p>
           <p class="plan__note">${note}</p>
           <p class="plan__users"><b>${usersLabel(p)}</b>${p.extraUser ? `<small>${extraLabel(p)}</small>` : ""}</p>
-          ${p.includes ? `<p class="plan__includes">Todo lo de ${esc(p.includes)}, más:</p>` : ""}
+          ${p.includes ? `<p class="plan__includes">${t(`Todo lo de ${esc(p.includes)}, más:`, `Everything in ${esc(p.includes)}, plus:`)}</p>` : ""}
           <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
           ${buyBtn(p, "btn")}
         </article>`;
@@ -252,10 +257,10 @@
   }));
 
   /* ---------- Comparar ---------- */
-  const cell = (v) => (v === 1 ? '<span class="yes" aria-label="Incluido">✓</span>' : v === 0 ? '<span class="no" aria-label="No incluido">—</span>' : esc(v));
+  const cell = (v) => (v === 1 ? `<span class="yes" aria-label="${t("Incluido", "Included")}">✓</span>` : v === 0 ? `<span class="no" aria-label="${t("No incluido", "Not included")}">—</span>` : esc(v));
   const renderCompare = () => { $("#compare").innerHTML = `
     <table>
-      <thead><tr><th></th>${PLANS.map((p) => `<th>${esc(p.name)}<small>${money(p.month)}/mes</small></th>`).join("")}</tr></thead>
+      <thead><tr><th></th>${PLANS.map((p) => `<th>${esc(p.name)}<small>${money(p.month)}${t("/mes", "/mo")}</small></th>`).join("")}</tr></thead>
       <tbody>
         ${COMPARE.map((r) => r.group
           ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
@@ -286,7 +291,7 @@
     $$(".co-plan-price").forEach((el) => { el.textContent = money(priceOf(PLANS.find((x) => x.code === el.dataset.plan))) + perOf(); });
     const p = curPlan();
     $("#coTotal").textContent = money(priceOf(p)) + perOf();
-    $("#coTotalSub").textContent = state.cycle === "yearly" ? `Ahorras ${money(p.month * 12 - p.year)} al año` : "IVU no incluido";
+    $("#coTotalSub").textContent = state.cycle === "yearly" ? t(`Ahorras ${money(p.month * 12 - p.year)} al año`, `You save ${money(p.month * 12 - p.year)} a year`) : t("IVU no incluido", "Sales tax (IVU) not included");
   };
   const syncInputs = () => {
     $$('input[name="coPlan"]').forEach((i) => (i.checked = i.value === state.plan));
@@ -299,7 +304,7 @@
     coBack.hidden = n === 1 || n === 4;
     coFooter.hidden = n === 4;
     $(".checkout__steps").style.visibility = n === 4 ? "hidden" : "visible";
-    coNext.textContent = n === 3 ? "Solicitar mi cuenta" : "Continuar";
+    coNext.textContent = n === 3 ? t("Solicitar mi cuenta", "Request my account") : t("Continuar", "Continue");
     if (n === 3) renderReview();
     const first = $(`.co-step[data-co-step="${n}"] input, .co-step[data-co-step="${n}"] button`);
     first && first.focus({ preventScroll: true });
@@ -356,12 +361,12 @@
   const renderReview = () => {
     const p = curPlan(), c = state.customer;
     $("#coReview").innerHTML = `
-      <div><span>Empresa</span><span>${esc(c.biz)}</span></div>
-      <div><span>Contacto</span><span>${esc(c.name)} · ${esc(c.email)}</span></div>
-      ${c.phone ? `<div><span>Teléfono</span><span>${esc(c.phone)}</span></div>` : ""}
-      <div><span>Negocio</span><span>${esc(c.trade)}</span></div>
+      <div><span>${t("Empresa", "Business")}</span><span>${esc(c.biz)}</span></div>
+      <div><span>${t("Contacto", "Contact")}</span><span>${esc(c.name)} · ${esc(c.email)}</span></div>
+      ${c.phone ? `<div><span>${t("Teléfono", "Phone")}</span><span>${esc(c.phone)}</span></div>` : ""}
+      <div><span>${t("Negocio", "Industry")}</span><span>${esc(c.trade)}</span></div>
       <div><span>Plan</span><span>BizControl ${esc(p.name)}</span></div>
-      <div><span>Usuarios</span><span>${usersLabel(p)}${p.extraUser ? `; ${extraLabel(p)}` : ""}</span></div>
+      <div><span>${t("Usuarios", "Users")}</span><span>${usersLabel(p)}${p.extraUser ? `; ${extraLabel(p)}` : ""}</span></div>
       <div><span>Total</span><span>${money(priceOf(p))}${perOf()}</span></div>`;
   };
 
@@ -376,6 +381,7 @@
     const body = [
       `Empresa: ${c.biz}`, `Nombre: ${c.name}`, `Correo: ${c.email}`, `Teléfono: ${c.phone || "-"}`, `Negocio: ${c.trade}`,
       `Plan: ${order.planName} (${order.plan}) · ${order.interval === "year" ? "anual" : "mensual"} · ${money(order.price)}`,
+      `Idioma: ${EN ? "inglés" : "español"}`,
       `Usuarios incluidos: ${order.users}${order.extraUserPrice ? ` (+${money(order.extraUserPrice)}/mes por usuario adicional)` : ""}`,
     ].join("\n");
     window.location.href = `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("Nueva cuenta BizControl: " + c.biz)}&body=${encodeURIComponent(body)}`;
@@ -386,23 +392,25 @@
     if (state.step === 1) return goStep(2);
     if (state.step === 2) { if (validateForm()) goStep(3); return; }
     const p = curPlan();
-    coNext.disabled = true; coNext.textContent = "Enviando…";
+    coNext.disabled = true; coNext.textContent = t("Enviando…", "Sending…");
     try {
       const sent = await submitOrder({
         plan: p.code, planName: p.name, interval: state.cycle === "yearly" ? "year" : "month",
-        price: priceOf(p), users: p.users, extraUserPrice: p.extraUser || 0,
+        price: priceOf(p), users: p.users, extraUserPrice: p.extraUser || 0, lang: EN ? "en" : "es",
         customer: state.customer, createdAt: new Date().toISOString(),
       });
-      $("#coSuccessTitle").textContent = sent ? "¡Gracias!" : "Último paso: envía el correo.";
+      $("#coSuccessTitle").textContent = sent ? t("¡Gracias!", "Thank you!") : t("Último paso: envía el correo.", "Last step: send the email.");
       $("#coSuccessMsg").textContent = sent
-        ? `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`
-        : `Abrimos un correo a ${CFG.salesEmail} con tu solicitud de BizControl ${p.name}. Envíalo para que creemos tu cuenta. Si no se abrió, escríbenos a esa dirección con tus datos.`;
+        ? t(`Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`,
+          `We received your request for BizControl ${p.name}. We'll email ${state.customer.email} with your login and payment link.`)
+        : t(`Abrimos un correo a ${CFG.salesEmail} con tu solicitud de BizControl ${p.name}. Envíalo para que creemos tu cuenta. Si no se abrió, escríbenos a esa dirección con tus datos.`,
+          `We opened an email to ${CFG.salesEmail} with your request for BizControl ${p.name}. Send it so we can create your account. If it didn't open, write to that address with your details.`);
       $("#bagBadge").hidden = false;
       goStep(4);
     } catch (err) {
       console.error(err);
-      coNext.textContent = "Reintentar";
-      alert("No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos.");
+      coNext.textContent = t("Reintentar", "Try again");
+      alert(t("No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos.", "We couldn't send your request. Please try again or write to us."));
     } finally {
       coNext.disabled = false;
     }
@@ -431,7 +439,7 @@
       if (!r.ok) return;
       const list = ((await r.json()) || {}).plans;
       if (!Array.isArray(list) || !list.length) return;
-      const fresh = list.filter((p) => p && p.code && Number(p.month) > 0 && Number(p.year) > 0).map((p) => ({
+      const fresh = list.filter((p) => p && p.code && Number(p.month) > 0 && Number(p.year) > 0).map((p) => localize({
         code: String(p.code), name: String(p.name || p.code), icon: String(p.icon || ""), grad: String(p.grad || ""),
         desc: String(p.desc || ""), month: Number(p.month) || 0, year: Number(p.year) || 0,
         users: Number(p.users) || 1, extraUser: Number(p.extraUser) || 0, featured: !!p.featured,

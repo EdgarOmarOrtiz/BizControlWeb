@@ -4,7 +4,15 @@ Página de venta de **BizControl** (gestión para negocios de todo tipo), con un
 
 Sitio estático (HTML + CSS + JS), sin build.
 
-Cada vez que cambies `css/`, `js/` o el video, sube el número `?v=` de esos archivos en `index.html` para que los navegadores descarguen la versión nueva.
+## Español e inglés
+
+- `index.html` es la página en español y `en/index.html` la página en inglés, con la misma estructura y las mismas secciones. El botón **EN / ES** de la barra de arriba (y el enlace del pie) cambia de una a otra.
+- Si cambias un texto o una sección en una página, haz el mismo cambio en la otra.
+- Los textos que pinta `js/main.js` (planes, tabla de comparación, solicitud de cuenta) van en pares `t("español", "English")`; el idioma sale del `lang` de `<html>`.
+- En inglés, el nombre, la descripción y las funciones de cada plan salen de `plansEn` en `js/config.js` (por código); los precios y usuarios siguen saliendo de la app.
+- Las capturas de `assets/screens/` son las mismas en las dos páginas (la app en español).
+
+Cada vez que cambies `css/`, `js/` o el video, sube el número `?v=` de esos archivos en `index.html` y `en/index.html` para que los navegadores descarguen la versión nueva.
 
 ## Ver en local
 
@@ -58,12 +66,14 @@ El video usa pantallas reales de la app y las anima por dentro, con las mismas a
 - `video-src/snapshot.js`: entra a la app (con los datos de `screens-src/seed.js`) y guarda copias estáticas de las pantallas en `video-src/screens/` (HTML + `app.css`, sin scripts). Usa las mismas variables que `screens-src/capture.js` (`APP`, `EMAIL`, `PASSWORD`).
 - `video-src/anuncio.html`: las escenas y sus tiempos (`SCENES`), alineados con la música (entrada hasta 3.5 s y cierre en 30 s). Carga las pantallas de `video-src/screens/` y las anima en `ANIM`; todo depende solo del tiempo `t`. Ábrelo con `?play` para verlo en el navegador o con `?t=12` para un momento concreto.
 - `video-src/musica.m4a`: la música del anuncio.
+- **Versión en inglés** (`assets/video/bizcontrol-anuncio-en.mp4` y su portada `bizcontrol-anuncio-en-poster.jpg`, en `en/index.html`): el mismo video, con las mismas escenas, tiempos, animaciones y música. `anuncio.html?lang=en` usa los títulos de `TEXT.en`, los textos animados de `STR.en` y las pantallas de `video-src/screens/en/`, que crea `video-src/translate-screens.js` traduciendo las de `video-src/screens/` (los nombres de clientes y empleados y los montos no cambian). Si agregas una pantalla o cambia un texto de la app, añade su traducción en `translate-screens.js`.
 - `video-src/render.js`: graba la página cuadro por cuadro y la une con la música (necesita ffmpeg), y regenera la portada:
   ```bash
   python3 -m http.server 8080 &
-  node video-src/render.js
+  node video-src/render.js                                              # español
+  node video-src/translate-screens.js && VIDEO_LANG=en node video-src/render.js   # inglés
   ```
 
-Si cambia la app: corre `snapshot.js`, revisa `?t=` de cada escena (las animaciones buscan elementos por clase y texto, como `.job-card` o "Guardar minuta") y vuelve a grabar. Cambia también el `?v=` del video y la portada en `index.html`.
+Si cambia la app: corre `snapshot.js` (y `translate-screens.js`), revisa `?t=` de cada escena (las animaciones buscan elementos por clase y texto, como `.job-card` o "Guardar minuta") y vuelve a grabar. Cambia también el `?v=` del video y la portada en `index.html`.
 
 Escenas: Tu negocio en control → Cotizar → Proyectos → Calendario → Notas y fotos → Cobros → Asistente con IA → Finanzas → cierre con "Primer mes gratis · Desde $24.99 al mes".

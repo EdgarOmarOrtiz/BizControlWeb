@@ -1,14 +1,17 @@
 // Graba video-src/anuncio.html cuadro por cuadro (1920×1080, 30 fps, 35 s) y lo une con la música del anuncio.
 // Uso: python3 -m http.server 8080 &   y luego   node video-src/render.js
+// En inglés: VIDEO_LANG=en node video-src/render.js  (antes, node video-src/translate-screens.js). Sale bizcontrol-anuncio-en.mp4.
 // Necesita ffmpeg. La música sale de video-src/musica.m4a (la pista del primer anuncio).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const URL = process.env.URL || 'http://localhost:8080/video-src/anuncio.html';
+const LANG = process.env.VIDEO_LANG === 'en' ? 'en' : 'es';
+const SUF = LANG === 'en' ? '-en' : '';
+const URL = (process.env.URL || 'http://localhost:8080/video-src/anuncio.html') + (LANG === 'en' ? '?lang=en' : '');
 const FPS = 30, SECONDS = 35;
-const OUT = path.join(ROOT, 'assets', 'video', 'bizcontrol-anuncio.mp4');
-const POSTER = path.join(ROOT, 'assets', 'video', 'bizcontrol-anuncio-poster.jpg');
+const OUT = path.join(ROOT, 'assets', 'video', `bizcontrol-anuncio${SUF}.mp4`);
+const POSTER = path.join(ROOT, 'assets', 'video', `bizcontrol-anuncio${SUF}-poster.jpg`);
 const AUDIO = path.join(__dirname, 'musica.m4a');
 
 (async () => {
