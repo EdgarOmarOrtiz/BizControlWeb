@@ -100,7 +100,7 @@
 
   /* ---------- Localnav claro/oscuro ---------- */
   const localnav = $("#localnav");
-  const sections = $$("main > section, main > .ribbon");
+  const sections = $$("main > section");
   const updateLocalnav = () => {
     const y = localnav.getBoundingClientRect().bottom;
     const cur = sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
