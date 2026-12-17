@@ -73,4 +73,40 @@ window.BIZ_CONFIG = {
       ],
     },
   ],
+
+  // Textos de los planes en la página en inglés (en/index.html), por código. Los precios y usuarios siguen saliendo de la app
+  // (o de `plans`); si la app tiene un plan que no está aquí, se muestra con su texto en español.
+  plansEn: {
+    basic: {
+      desc: "To get started: quotes, jobs and invoices.",
+      features: [
+        "Quotes by the hour or at a fixed price",
+        "PDF with your logo",
+        "Customers with history",
+        "4-step projects, with notes and photos",
+        "Invoices with a payment link",
+        "Payments by ATH Móvil, PayPal and card",
+      ],
+    },
+    pro: {
+      desc: "For teams: every feature except Finances.",
+      features: [
+        "Calendar by day, week or month for sales visibility",
+        "Team members with their own login",
+        "Quotes made by employees",
+        "Inventory control",
+        "Data export",
+      ],
+    },
+    enterprise: {
+      desc: "All of BizControl, with Finances to know what you earn.",
+      features: [
+        "Finances: sales, profit and real margin",
+        "Cash flow and accounts receivable",
+        "Profitability by customer and by job",
+        "ProfitScore: your business health",
+        "Financial reports in PDF and CSV",
+      ],
+    },
+  },
 };

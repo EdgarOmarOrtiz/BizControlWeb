@@ -9,10 +9,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://bizcontrol-phi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#000000" />
+  <link rel="alternate" hreflang="es" href="./" />
+  <link rel="alternate" hreflang="en" href="en/" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=20261217b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261218" />
 </head>
 <body>
 
@@ -33,6 +35,7 @@
         <li><a href="#faq">Soporte</a></li>
       </ul>
       <div class="globalnav__actions">
+        <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="English version">EN</a>
         <button class="icon-btn" id="bagBtn" aria-label="Ver solicitud">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span class="bag-badge" id="bagBadge" hidden>1</span>
@@ -407,7 +410,7 @@
       </div>
       <div class="footer__bottom">
         <span>Copyright © <span id="year"></span> BizControl. Todos los derechos reservados.</span>
-        <span>Términos · Privacidad</span>
+        <span>Términos · Privacidad · <a href="en/" hreflang="en" lang="en">English</a></span>
       </div>
     </div>
   </footer>
@@ -470,7 +473,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261217d"></script>
-  <script src="js/main.js?v=20261217d"></script>
+  <script src="js/config.js?v=20261218"></script>
+  <script src="js/main.js?v=20261218"></script>
 </body>
 </html>

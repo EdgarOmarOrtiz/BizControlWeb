@@ -82,6 +82,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .globalnav__links a { font-size: 12px; opacity: .8; transition: opacity .2s; padding: 0 8px; }
 .globalnav__links a:hover { opacity: 1; }
 .globalnav__actions { display: flex; align-items: center; gap: 12px; }
+.lang-switch { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #f5f5f7; opacity: .8; padding: 2px 4px; transition: opacity .2s; }
+.lang-switch:hover { opacity: 1; }
+.footer__bottom a:hover { text-decoration: underline; }
 .icon-btn { position: relative; width: 28px; height: 28px; display: grid; place-items: center; color: #f5f5f7; opacity: .85; }
 .icon-btn:hover { opacity: 1; }
 .bag-badge {

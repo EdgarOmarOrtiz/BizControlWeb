@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizControl — Management for your business</title>
+  <meta name="claude:search" content="English version of the BizControl sales page, a management app for every kind of business. Includes a 35-second ad video in English and shows real screens of quotes, projects, calendar, finances, payments and the AI assistant, with Basic (1 user), Pro (up to 5 users) and Premium (up to 15 users) plans." />
+  <meta name="description" content="BizControl: quotes, projects, team calendar, inventory, finances and payments by ATH Móvil, PayPal and card, with an AI assistant that drafts your follow-ups and payment reminders. Your whole business in one app." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://bizcontrol-phi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="alternate" hreflang="es" href="../" />
+  <link rel="alternate" hreflang="en" href="./" />
+  <link rel="icon" href="../assets/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="../assets/icon-192.png" />
+  <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/styles.css?v=20261218" />
+</head>
+<body>
+
+  <!-- ===== Navegación global ===== -->
+  <header class="globalnav">
+    <nav class="globalnav__inner" aria-label="Main">
+      <a href="#top" class="globalnav__logo" aria-label="BizControl home">
+        <img src="../assets/icon-192.png" alt="" width="22" height="22" />
+      </a>
+      <ul class="globalnav__links">
+        <li><a href="#cotizaciones">Quotes</a></li>
+        <li><a href="#proyectos">Projects</a></li>
+        <li><a href="#calendario">Calendar</a></li>
+        <li><a href="#finanzas">Finances</a></li>
+        <li><a href="#cobros">Payments</a></li>
+        <li><a href="#asistente">AI Assistant</a></li>
+        <li><a href="#planes">Plans</a></li>
+        <li><a href="#faq">Support</a></li>
+      </ul>
+      <div class="globalnav__actions">
+        <a class="lang-switch" href="../" hreflang="es" lang="es" aria-label="Versión en español">ES</a>
+        <button class="icon-btn" id="bagBtn" aria-label="View request">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="bag-badge" id="bagBadge" hidden>1</span>
+        </button>
+        <button class="icon-btn globalnav__menu" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#cotizaciones">Quotes</a>
+      <a href="#proyectos">Projects</a>
+      <a href="#calendario">Calendar</a>
+      <a href="#finanzas">Finances</a>
+      <a href="#cobros">Payments</a>
+      <a href="#asistente">AI Assistant</a>
+      <a href="#planes">Plans</a>
+      <a href="#faq">Support</a>
+    </div>
+  </header>
+
+  <!-- ===== Sub-navegación de producto (sticky) ===== -->
+  <div class="localnav" id="localnav">
+    <div class="localnav__inner">
+      <a href="#top" class="localnav__title">BizControl</a>
+      <div class="localnav__right">
+        <a href="#overview" class="localnav__link is-current">Overview</a>
+        <a href="#comparar" class="localnav__link">Compare plans</a>
+        <a href="#planes" class="btn btn--small" data-buy>Buy</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="overview">
+      <div class="hero__copy reveal">
+        <p class="eyebrow">Management for your business</p>
+        <h1 class="hero__title">BizControl</h1>
+        <p class="hero__tagline">Every project. <span class="grad-text">Under control.</span></p>
+        <p class="hero__price">From quote to payment, in one app.</p>
+        <a href="#video" class="hero__watch" data-watch>Watch the ad <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/></svg></a>
+      </div>
+
+      <div class="hero__stage">
+        <div class="device device--laptop parallax" data-speed="0.06">
+          <div class="device__screen">
+            <img src="../assets/screens/resumen.png" alt="BizControl overview: what needs attention today, money to collect, the team’s week and quotes" width="1440" height="900" />
+          </div>
+          <div class="device__base"></div>
+        </div>
+        <div class="hero__phone parallax" data-speed="0.14">
+          <div class="phone"><img src="../assets/screens/resumen-movil.png" alt="BizControl on a phone" width="390" height="844" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Video ===== -->
+    <section class="section section--dark video-section" id="video">
+      <div class="container center">
+        <p class="eyebrow eyebrow--blue reveal">See it in action</p>
+        <h2 class="section-headline reveal">BizControl in 35 seconds.</h2>
+      </div>
+      <div class="video-frame reveal">
+        <video id="promoVideo" controls playsinline preload="metadata" poster="../assets/video/bizcontrol-anuncio-en-poster.jpg?v=20261218" width="1920" height="1080" aria-label="BizControl ad">
+          <source src="../assets/video/bizcontrol-anuncio-en.mp4?v=20261218" type="video/mp4" />
+          Your browser can’t play this video. <a href="../assets/video/bizcontrol-anuncio-en.mp4">Download it here</a>.
+        </video>
+        <button class="video-frame__play" id="promoPlay" aria-label="Play the ad">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== Highlights ===== -->
+    <section class="section section--dark highlights">
+      <div class="container">
+        <h2 class="section-headline reveal">Get the highlights.</h2>
+      </div>
+      <div class="gallery" id="gallery" tabindex="0" aria-label="Highlights">
+        <div class="gallery__track">
+          <article class="card-hl" style="--a:#0ea5e9;--b:#0b3a5c">
+            <p>Start the day knowing what to do.<br/><strong>Messages to review, overdue invoices, late jobs and low stock, in a single list.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="../assets/screens/resumen-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
+          <article class="card-hl" style="--a:#3361ff;--b:#13206b">
+            <p>Quote in minutes.<br/><strong>Hours × rate or a fixed price, with materials from your inventory and a professional PDF.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="../assets/screens/cotizar-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
+          <article class="card-hl" style="--a:#7b5cfa;--b:#2d1872">
+            <p>Projects in 4 steps.<br/><strong>To schedule, scheduled, in progress and completed.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="../assets/screens/proyectos-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
+          <article class="card-hl" style="--a:#34d399;--b:#0b4d36">
+            <p>Get paid the way your customers prefer.<br/><strong>ATH Móvil, PayPal or card, with a link over WhatsApp.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="../assets/screens/pago-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
+          <article class="card-hl" style="--a:#a855f7;--b:#3b0f6b">
+            <p>An AI assistant to help you get paid.<br/><strong>It drafts every follow-up and every payment reminder. You review it and send it.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="../assets/screens/asistente-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
+          <article class="card-hl" style="--a:#ff9f0a;--b:#6b3300">
+            <p>Your numbers, made clear.<br/><strong>Sales, profit, real margin and ProfitScore, on the Premium plan.</strong></p>
+            <div class="card-hl__art"><span class="big">82<small>/100</small></span></div>
+          </article>
+          <article class="card-hl" style="--a:#ff375f;--b:#5e0d22">
+            <p>English or Spanish.<br/><strong>Each user picks their language and, if they like, dark mode.</strong></p>
+            <div class="card-hl__art"><span class="big">EN<small>/ES</small></span></div>
+          </article>
+        </div>
+      </div>
+      <div class="gallery__controls">
+        <div class="gallery__dots" id="galleryDots"></div>
+        <button class="play-btn" id="galleryPlay" aria-label="Pause">
+          <svg viewBox="0 0 24 24" width="14" height="14" class="i-pause"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" class="i-play"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== Cotizaciones ===== -->
+    <section class="section section--light" id="cotizaciones">
+      <div class="container">
+        <p class="eyebrow eyebrow--blue reveal">Quotes</p>
+        <h2 class="display reveal">Quote from anywhere.<br/>Close sooner.</h2>
+        <p class="lead reveal">Build the quote on your phone while you talk with the customer: your work by the hour or at a fixed final price, materials from your inventory and sales tax (IVU) calculated instantly.</p>
+
+        <div class="split">
+          <div class="split__phone reveal">
+            <div class="phone phone--split"><img src="../assets/screens/cotizar-movil.png" alt="New quote screen in BizControl" loading="lazy" width="390" height="844" /></div>
+          </div>
+          <ul class="feature-list">
+            <li class="reveal"><b>Hours × rate or a fixed price.</b><span>Charge for your work the way you work. The rate can be set automatically from your target margin.</span></li>
+            <li class="reveal"><b>Materials from inventory.</b><span>With Pro or Premium, pick items with their cost and price, and get a warning if there isn’t enough stock.</span></li>
+            <li class="reveal"><b>A PDF that protects your numbers.</b><span>You decide what the customer sees. Costs, margin and internal notes never appear on the PDF.</span></li>
+            <li class="reveal"><b>From yes to the job.</b><span>When the customer accepts, the quote becomes a project and is assigned to the same person.</span></li>
+            <li class="reveal"><b>History with date and time.</b><span>Every quote records when it was created, sent and accepted, and every invoice records each payment it received.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Proyectos (sticky) ===== -->
+    <section class="section section--dark" id="proyectos">
+      <div class="container">
+        <p class="eyebrow eyebrow--purple reveal">Projects</p>
+        <h2 class="display reveal">Every job,<br/>step by step.</h2>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="../assets/screens/proyectos.png" alt="BizControl project board with 4 columns: to schedule, scheduled, in progress and completed" loading="lazy" />
+        </div>
+      </div>
+      <div class="sticky-story" id="stickyStory">
+        <div class="sticky-story__visual">
+          <ol class="flow" aria-hidden="true">
+            <li data-flow="0"><i>1</i><span>To schedule</span></li>
+            <li data-flow="1"><i>2</i><span>Scheduled</span></li>
+            <li data-flow="2"><i>3</i><span>In progress</span></li>
+            <li data-flow="3"><i>4</i><span>Completed</span></li>
+          </ol>
+        </div>
+        <div class="sticky-story__steps">
+          <div class="step" data-step="0">
+            <h3>It starts from an accepted quote.</h3>
+            <p>No retyping: customer, scope, hours and materials go straight into the project.</p>
+          </div>
+          <div class="step" data-step="1">
+            <h3>Schedule and assign.</h3>
+            <p>Set the date, time, priority and who’s responsible. Your team sees it on their calendar right away.</p>
+          </div>
+          <div class="step" data-step="2">
+            <h3>Notes and photos from the job.</h3>
+            <p>Each employee posts updates and photos from their phone. If something falls behind, BizControl flags it in red.</p>
+          </div>
+          <div class="step" data-step="3">
+            <h3>Complete, invoice and update inventory.</h3>
+            <p>When the job is closed, stock is deducted automatically and you can create the invoice with its payment link.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Calendario y equipo ===== -->
+    <section class="section section--light" id="calendario">
+      <div class="container center">
+        <p class="eyebrow eyebrow--blue reveal">Calendar and team</p>
+        <span class="tier-tag reveal">Pro and Premium</span>
+        <h2 class="display reveal">Your whole team,<br/>on the same page.</h2>
+        <p class="lead lead--center reveal">View by day, week or month, filtered by employee. Each team member has their own login and only sees their own jobs, with no prices or finances.</p>
+      </div>
+      <div class="wide-shot wide-shot--light reveal">
+        <div class="browser browser--light"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="../assets/screens/agenda.png" alt="BizControl monthly calendar with jobs scheduled by status" loading="lazy" />
+        </div>
+      </div>
+      <div class="container">
+        <div class="bento">
+          <div class="tile reveal">
+            <h3>A team with their own logins.</h3>
+            <p>Employee directory with role and contact info. Each person sees their open and completed jobs, actual hours versus planned, and their on-time %.</p>
+          </div>
+          <div class="tile tile--dark reveal">
+            <h3>Quotes by employees.</h3>
+            <p>Let a trusted employee create quotes. Their quotes use your inventory and settings, without showing costs or margin.</p>
+          </div>
+          <div class="tile reveal">
+            <h3>Inventory with photos.</h3>
+            <p>Items with cost, price, minimum stock and a reference photo. Stock is deducted when each job is completed.</p>
+          </div>
+          <div class="tile reveal">
+            <span class="tier-tag">All plans</span>
+            <h3>Customers with history.</h3>
+            <p>Each customer’s profile brings together their contact details, quotes, projects and invoices.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Finanzas ===== -->
+    <section class="section section--dark" id="finanzas">
+      <div class="container">
+        <p class="eyebrow eyebrow--orange reveal">Finances</p>
+        <span class="tier-tag reveal">Premium plan</span>
+        <h2 class="display reveal">Know what you earn<br/>on every job.</h2>
+        <p class="lead reveal">All in four tabs: <b>Overview</b> with sales, profit and what you’re owed; <b>Receivables</b> with every invoice and its payment history; <b>Cash</b> with money in and out; and <b>Analysis</b> with profitability by customer, productivity and your ProfitScore.</p>
+        <div class="stats-grid">
+          <div class="stat-card reveal"><span class="stat__num" data-count="100" data-suffix="">0</span><p>ProfitScore points: margin, collections, productivity and punctuality</p></div>
+          <div class="stat-card reveal"><span class="stat__num" data-count="5" data-suffix=" CSV">0</span><p>exports: overview, jobs, invoices, cash and quotes</p></div>
+          <div class="stat-card reveal"><span class="stat__num" data-count="1" data-suffix=" PDF">0</span><p>executive report ready for your accountant or your bank</p></div>
+        </div>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="../assets/screens/finanzas.png" alt="BizControl finances: sales and profit for the year, what you’re owed, cash balance and a chart of sales and profit by month" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Cobros ===== -->
+    <section class="section section--light" id="cobros">
+      <div class="container">
+        <div class="split split--reverse">
+          <div>
+            <p class="eyebrow eyebrow--green reveal">Payments</p>
+            <h2 class="display reveal">Send the link.<br/><span class="grad-text grad-text--green">Get paid today.</span></h2>
+            <p class="lead reveal">Every invoice has its own payment link, with the invoice details, to copy or send by WhatsApp. Your customer pays however they prefer and card payments are recorded automatically. If they pay another way, they let you know from the same link and you confirm it with one tap.</p>
+            <ul class="pay-methods">
+              <li class="reveal"><span class="pm pm--ath">ATH</span><b>ATH Móvil</b></li>
+              <li class="reveal"><span class="pm pm--pp">PP</span><b>PayPal.me</b></li>
+              <li class="reveal"><span class="pm pm--card">💳︎</span><b>Card (Stripe)</b></li>
+              <li class="reveal"><span class="pm pm--wa">WA</span><b>Send by WhatsApp</b></li>
+              <li class="reveal pay-methods__wide"><span class="pm pm--cash">$</span><b>Cash, check and bank transfer</b><small>Recorded with their method, reference and time.</small></li>
+            </ul>
+          </div>
+          <div class="split__phone reveal">
+            <div class="phone phone--split"><img src="../assets/screens/pago-movil.png" alt="Invoice payment page with its balance and the options to pay by card, PayPal or ATH Móvil, or to report a payment already made" loading="lazy" width="390" height="844" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Asistente con IA ===== -->
+    <section class="section section--dark" id="asistente">
+      <div class="container">
+        <p class="eyebrow eyebrow--purple reveal">AI assistant</p>
+        <span class="tier-tag reveal">Add-on</span>
+        <h2 class="display reveal">Your follow-ups and reminders,<br/><span class="grad-text">already written.</span></h2>
+        <p class="lead reveal">Every morning the assistant reviews unanswered quotes and overdue invoices, and drafts the message for each customer, with their name, the balance and the payment link. You read it, change it if you want and send it from your email or WhatsApp. It never sends anything on its own.</p>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="../assets/screens/asistente.png" alt="BizControl assistant with a payment to confirm and payment reminders ready to send by email or WhatsApp" loading="lazy" />
+        </div>
+      </div>
+      <div class="container">
+        <div class="split">
+          <div class="split__phone reveal">
+            <div class="phone phone--split"><img src="../assets/screens/asistente-movil.png" alt="Payment reminder drafted by the assistant on a phone, with buttons to send by email or WhatsApp, edit, or mark as paid" loading="lazy" width="390" height="844" /></div>
+          </div>
+          <ul class="feature-list feature-list--dark">
+            <li class="reveal"><b>Quote follow-ups.</b><span>Reminds you of sent quotes that haven’t had a reply and the ones about to expire.</span></li>
+            <li class="reveal"><b>Payment reminders.</b><span>A first and second reminder for every overdue invoice, and it tells you when it’s better to call.</span></li>
+            <li class="reveal"><b>Payments to confirm.</b><span>When a customer says they paid by ATH Móvil, PayPal or bank transfer, you confirm it and the payment is recorded.</span></li>
+            <li class="reveal"><b>You decide what goes out.</b><span>Review, edit or discard every message. Your amounts, phone numbers and emails are never sent to the AI: they’re filled in when the message is shown.</span></li>
+          </ul>
+        </div>
+        <p class="fineprint fineprint--dark reveal">The assistant is an add-on that’s turned on for your account. <a href="#" data-contact>Ask us how to turn it on ›</a></p>
+      </div>
+    </section>
+
+    <!-- ===== Seguridad ===== -->
+    <section class="section section--light" id="seguridad">
+      <div class="container center">
+        <div class="lock reveal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="88" height="88"><rect x="12" y="28" width="40" height="30" rx="7" fill="url(#lg)"/><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="url(#lg)" stroke-width="5"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3361ff"/><stop offset="1" stop-color="#7b5cfa"/></linearGradient></defs></svg>
+        </div>
+        <h2 class="display reveal">Your data, yours alone.</h2>
+        <p class="lead lead--center reveal">Each business sees only its own information, isolated at the database level. Photos are kept in private storage and each employee signs in with their own account.</p>
+        <ul class="icon-row">
+          <li class="reveal"><span>🔒︎</span><b>Data isolated by business</b><small>No one else sees your customers or your numbers.</small></li>
+          <li class="reveal"><span>👥︎</span><b>Role-based permissions</b><small>Owner and team with different access.</small></li>
+          <li class="reveal"><span>🔑︎</span><b>Protected access</b><small>Strong passwords, attempt limits and sessions that expire on their own.</small></li>
+          <li class="reveal"><span>📱︎</span><b>Web app</b><small>From the browser on your computer, iPhone, iPad or Android.</small></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Planes ===== -->
+    <section class="section section--gray" id="planes">
+      <div class="container center">
+        <h2 class="display reveal">Choose your BizControl.</h2>
+        <p class="plans-trial reveal" data-trial hidden><b>Your first month is free</b> on any plan. Create your account, choose your plan when you sign in and add your card: the first charge comes a month later.</p>
+        <div class="billing-toggle reveal" role="radiogroup" aria-label="Billing cycle">
+          <button class="is-on" data-cycle="monthly" role="radio" aria-checked="true">Monthly</button>
+          <button data-cycle="yearly" role="radio" aria-checked="false">Yearly <em>2 months free</em></button>
+        </div>
+        <div class="plans" id="plans"></div>
+        <p class="fineprint">Prices in USD. Sales tax (IVU) not included. Card payments through Stripe; each payment renews your license automatically. <span data-trial hidden>The free month applies the first time your account subscribes to a plan; you can change plans or cancel anytime from Settings.</span></p>
+      </div>
+    </section>
+
+    <!-- ===== Comparar ===== -->
+    <section class="section section--light" id="comparar">
+      <div class="container">
+        <h2 class="section-headline section-headline--dark center reveal">Compare the plans.</h2>
+        <div class="compare reveal" id="compare"></div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section section--light section--tight" id="faq">
+      <div class="container container--narrow">
+        <h2 class="section-headline section-headline--dark reveal">Frequently asked questions.</h2>
+        <div class="faq">
+          <details class="reveal"><summary>What kind of business is BizControl for?</summary><p>Any business that sends quotes, organizes jobs or services and collects on invoices, whether you work alone or with a team.</p></details>
+          <details class="reveal"><summary>What devices does it work on?</summary><p>BizControl is a web app: it works in the browser on any computer, iPhone, iPad or Android. Each user picks their language (English or Spanish) and light or dark mode in Settings.</p></details>
+          <details class="reveal"><summary>What does each plan include?</summary><p>Basic includes quotes, projects and invoices with a payment link. Pro adds every other feature: calendar, team members with their own login, quotes by employees, inventory and data export; everything except Finances. Premium includes it all, with Finances: sales, profit and real margin, cash flow, profitability by customer, ProfitScore and financial reports. See the details in <a href="#comparar">Compare the plans</a>.</p></details>
+          <details class="reveal"><summary>How many users does each plan include?</summary><p>Basic includes 1 user, ideal if you work alone. Pro includes up to 5 users and Premium up to 15. If your team grows, each additional user on Premium costs $5 a month.</p></details>
+          <details class="reveal"><summary>How do my customers pay me?</summary><p>In Settings you set up your PayPal.me, ATH Móvil and/or your Stripe account. Every invoice creates a public payment link, with the invoice details, that you can copy or send by WhatsApp. Card payments are recorded automatically; PayPal, ATH Móvil, cash, check or bank transfer payments you record with one tap. If your customer pays another way, they can let you know from the link and you confirm it.</p></details>
+          <details class="reveal"><summary>What does the AI assistant do?</summary><p>Every morning it reviews your unanswered quotes and overdue invoices, and drafts the follow-up or payment reminder for each customer. You review it, edit it if you want and send it from your email or WhatsApp: the assistant never sends anything on its own. Your amounts, phone numbers and emails are never sent to the AI. It’s an add-on that’s turned on for your account; <a href="#" data-contact>ask us how to turn it on</a>.</p></details>
+          <details class="reveal"><summary>Can my employees see my prices?</summary><p>No. With Pro or Premium, each employee has their own login and only sees the jobs assigned to them, with no costs, margins or finances. You can let some of them create quotes without showing them your costs.</p></details>
+          <details class="reveal"><summary>Can I import or export my data?</summary><p>Yes. With Pro or Premium, you can export your quotes, jobs, invoices and inventory to CSV and a full JSON backup from Settings. Premium adds financial reports in PDF and CSV. You can also load sample data to explore the platform before you start.</p></details>
+          <details class="reveal" data-trial hidden><summary>How do I get started?</summary><p>Tap <b>Start free</b>, create your account with your email and a password, and choose your plan when you sign in. You add your card in Stripe, but the first month is free: the first charge comes a month later, and after that Stripe charges automatically every month or every year. From Settings → My subscription you can change plans or cancel anytime.</p></details>
+          <details class="reveal"><summary>What happens if I don’t renew?</summary><p>Your license renews automatically with each payment. If a payment fails or the license expires, you can choose a plan again to get back access to all your data.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA final ===== -->
+    <section class="section section--dark final-cta">
+      <div class="container center">
+        <img class="final-cta__icon reveal" src="../assets/icon-512.png" alt="" width="96" height="96" loading="lazy" />
+        <h2 class="display reveal">Take control<br/><span class="grad-text">today.</span></h2>
+        <div class="hero__ctas reveal">
+          <a href="#planes" class="btn" data-buy>Buy</a>
+          <a href="#" class="btn btn--ghost" data-contact>Talk to sales</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="footer__note">Screens show BizControl with sample data. Prices are for reference and may change; sales tax (IVU) not included.</p>
+      <div class="footer__cols">
+        <div><h4>Product</h4><a href="#cotizaciones">Quotes</a><a href="#proyectos">Projects</a><a href="#calendario">Calendar and team</a><a href="#finanzas">Finances</a><a href="#cobros">Payments</a><a href="#asistente">AI assistant</a></div>
+        <div><h4>Buy</h4><a href="#planes" data-signup>Create account</a><a href="#planes">Plans and pricing</a><a href="#comparar">Compare</a><a href="#" data-contact>Talk to sales</a></div>
+        <div><h4>Support</h4><a href="#faq">FAQ</a><a href="#" data-login>Sign in to BizControl</a></div>
+        <div><h4>Company</h4><a href="#top">About BizControl</a><a href="#seguridad">Privacy and security</a></div>
+      </div>
+      <div class="footer__bottom">
+        <span>Copyright © <span id="year"></span> BizControl. All rights reserved.</span>
+        <span>Terms · Privacy · <a href="../" hreflang="es" lang="es">Español</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Checkout ===== -->
+  <div class="checkout" id="checkout" aria-hidden="true">
+    <div class="checkout__backdrop" data-close></div>
+    <div class="checkout__panel" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+      <button class="checkout__close" data-close aria-label="Close">✕</button>
+      <div class="checkout__steps"><span class="is-on">1. Plan</span><span>2. Your business</span><span>3. Confirm</span></div>
+
+      <div class="co-step is-on" data-co-step="1">
+        <h2 id="coTitle">Set up your BizControl.</h2>
+        <h3 class="co-label">Plan</h3>
+        <div class="co-options" id="coPlans"></div>
+        <h3 class="co-label">Billing</h3>
+        <div class="co-options co-options--2">
+          <label class="co-opt"><input type="radio" name="coCycle" value="monthly" checked /><span><b>Monthly</b><small>Pay month to month</small></span></label>
+          <label class="co-opt"><input type="radio" name="coCycle" value="yearly" /><span><b>Yearly</b><small>2 months free</small></span></label>
+        </div>
+      </div>
+
+      <div class="co-step" data-co-step="2">
+        <h2>Tell us about your business.</h2>
+        <form class="co-form" id="coForm2" novalidate>
+          <label>Business name<input name="biz" maxlength="120" required autocomplete="organization" /></label>
+          <label>Your name<input name="name" maxlength="100" required autocomplete="name" /></label>
+          <label>Email<input name="email" maxlength="254" type="email" required autocomplete="email" /></label>
+          <label>Phone / WhatsApp<input name="phone" maxlength="30" type="tel" autocomplete="tel" /></label>
+          <label>Type of business
+            <select name="trade">
+              <option>Professional services</option><option>Maintenance and repairs</option><option>Construction and remodeling</option><option>Cleaning and landscaping</option><option>Technology</option><option>Health and beauty</option><option>Events</option><option>Retail</option><option>Other</option>
+            </select>
+          </label>
+        </form>
+      </div>
+
+      <div class="co-step" data-co-step="3">
+        <h2>Review and confirm.</h2>
+        <div class="co-review" id="coReview"></div>
+        <p class="co-note">We’ll create your account and email you your login and a secure card payment link (Stripe). Your license is activated with the first payment.</p>
+      </div>
+
+      <div class="co-step" data-co-step="4">
+        <div class="co-success">
+          <div class="co-success__check">✓</div>
+          <h2 id="coSuccessTitle">Thank you!</h2>
+          <p id="coSuccessMsg">We’ll send you your BizControl login very soon.</p>
+          <button class="btn" data-close>Done</button>
+        </div>
+      </div>
+
+      <div class="checkout__footer" id="coFooter">
+        <div class="co-summary"><small id="coSummaryLabel">Total</small><strong id="coTotal">$0</strong><em id="coTotalSub"></em></div>
+        <div class="co-actions">
+          <button class="btn btn--ghost-dark" id="coBack" hidden>Back</button>
+          <button class="btn" id="coNext">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js?v=20261218"></script>
+  <script src="../js/main.js?v=20261218"></script>
+</body>
+</html>
