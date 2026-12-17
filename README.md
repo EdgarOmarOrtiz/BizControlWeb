@@ -49,11 +49,12 @@ Capturas: `resumen`, `proyectos` (tablero), `agenda`, `finanzas`, `asistente` y,
 
 ## Video anuncio
 
-`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, 30 fps, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La portada del video es `assets/video/bizcontrol-anuncio-poster.jpg` (el segundo 5, el Resumen).
+`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, 30 fps, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La portada del video es `assets/video/bizcontrol-anuncio-poster.jpg` (el segundo 11.5, el tablero de Proyectos).
 
-El video se arma con las capturas de `assets/screens/`, así que después de regenerarlas conviene volver a grabarlo:
+El video usa pantallas reales de la app y las anima por dentro, con las mismas animaciones del primer anuncio: títulos que aparecen desenfocados, cambios de escena con desenfoque, materiales que entran uno a uno con el total contando, la tarjeta que se arrastra a "En proceso", el calendario filtrado por empleado, la minuta que se escribe y las fotos, el pago con "Procesando…" y "Pago recibido", el mensaje del Asistente que se escribe solo, y las cifras y barras de Finanzas que crecen.
 
-- `video-src/anuncio.html`: las escenas y sus tiempos (`SCENES`), alineados con la música: entrada hasta 3.5 s, cortes cada 4 s y cierre en 30 s. Ábrelo con `?play` para verlo en el navegador o con `?t=12` para un momento concreto.
+- `video-src/snapshot.js`: entra a la app (con los datos de `screens-src/seed.js`) y guarda copias estáticas de las pantallas en `video-src/screens/` (HTML + `app.css`, sin scripts). Usa las mismas variables que `screens-src/capture.js` (`APP`, `EMAIL`, `PASSWORD`).
+- `video-src/anuncio.html`: las escenas y sus tiempos (`SCENES`), alineados con la música (entrada hasta 3.5 s y cierre en 30 s). Carga las pantallas de `video-src/screens/` y las anima en `ANIM`; todo depende solo del tiempo `t`. Ábrelo con `?play` para verlo en el navegador o con `?t=12` para un momento concreto.
 - `video-src/musica.m4a`: la música del anuncio.
 - `video-src/render.js`: graba la página cuadro por cuadro y la une con la música (necesita ffmpeg), y regenera la portada:
   ```bash
@@ -61,4 +62,6 @@ El video se arma con las capturas de `assets/screens/`, así que después de reg
   node video-src/render.js
   ```
 
-Escenas: Tu negocio en control → Resumen → Cotizar → Proyectos → Calendario → Cobros → Asistente con IA (computadora y teléfono) → Finanzas → cierre con "Primer mes gratis · Desde $24.99 al mes".
+Si cambia la app: corre `snapshot.js`, revisa `?t=` de cada escena (las animaciones buscan elementos por clase y texto, como `.job-card` o "Guardar minuta") y vuelve a grabar. Cambia también el `?v=` del video y la portada en `index.html`.
+
+Escenas: Tu negocio en control → Cotizar → Proyectos → Calendario → Notas y fotos → Cobros → Asistente con IA → Finanzas → cierre con "Primer mes gratis · Desde $24.99 al mes".
