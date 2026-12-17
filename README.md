@@ -24,7 +24,9 @@ python3 -m http.server 8080
 - `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas" y "Pregúntanos cómo activarlo" del asistente).
 - `appUrl`: dirección de la app (`https://bizcontrol-phi.vercel.app`). Activa "Entrar a BizControl" y el registro: los botones de cada plan dicen "Empieza gratis" y llevan a `<appUrl>/registro`, donde la persona crea su cuenta y elige el plan al entrar (la app no recibe el plan desde la web). Los demás "Empieza gratis" bajan a los planes. Si `appUrl` queda vacío, vuelve la solicitud de cuenta de antes ("Comprar" con su panel).
 - `trialDays`: días gratis la primera vez que una cuenta contrata (`TRIAL_DAYS` en la app, hoy 30). Muestra "Primer mes gratis" en la franja, la portada, los planes y el FAQ; con 0 se esconde.
-- `orderEndpoint`: solo sin `appUrl`. URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, la solicitud se envía por correo a `salesEmail`.
+- `orderEndpoint`: solo sin `appUrl`. URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, se abre un correo a `salesEmail` y la página le pide al cliente que lo envíe. El servidor no debe fiarse del precio que llega en la solicitud: tómalo del plan.
+
+`index.html` tiene una Content-Security-Policy: si usas `plansUrl` u `orderEndpoint` en otro dominio, añádelo a `connect-src`.
 
 El flujo de compra es el de la app: la persona crea su cuenta en `/registro` → elige su plan y pone su tarjeta en Stripe (primer mes gratis) → Stripe cobra solo y cada pago renueva la licencia. Las cuentas que crees tú en Admin > Clientes siguen funcionando igual.
 

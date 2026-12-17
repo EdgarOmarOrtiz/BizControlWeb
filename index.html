@@ -6,6 +6,8 @@
   <title>BizControl — Gestión para tu negocio</title>
   <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para negocios de todo tipo. Incluye un video anuncio de 35 segundos (con el asistente con IA y el primer mes gratis) y muestra pantallas reales de cotizaciones, proyectos, calendario, finanzas, cobros y el asistente con IA que prepara los mensajes de seguimiento y de cobro, con planes Basic (1 usuario), Pro (hasta 5 usuarios) y Premium (hasta 15 usuarios), primer mes gratis y botones que llevan al registro de la app. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
   <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta, con un asistente con IA que prepara tus seguimientos y cobros. Todo tu negocio en una sola app." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://bizcontrol-phi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -439,10 +441,10 @@
       <div class="co-step" data-co-step="2">
         <h2>Cuéntanos sobre tu empresa.</h2>
         <form class="co-form" id="coForm2" novalidate>
-          <label>Nombre de la empresa<input name="biz" required autocomplete="organization" /></label>
-          <label>Tu nombre<input name="name" required autocomplete="name" /></label>
-          <label>Correo electrónico<input name="email" type="email" required autocomplete="email" /></label>
-          <label>Teléfono / WhatsApp<input name="phone" type="tel" autocomplete="tel" /></label>
+          <label>Nombre de la empresa<input name="biz" maxlength="120" required autocomplete="organization" /></label>
+          <label>Tu nombre<input name="name" maxlength="100" required autocomplete="name" /></label>
+          <label>Correo electrónico<input name="email" maxlength="254" type="email" required autocomplete="email" /></label>
+          <label>Teléfono / WhatsApp<input name="phone" maxlength="30" type="tel" autocomplete="tel" /></label>
           <label>Tipo de negocio
             <select name="trade">
               <option>Servicios profesionales</option><option>Mantenimiento y reparaciones</option><option>Construcción y remodelación</option><option>Limpieza y jardinería</option><option>Tecnología</option><option>Salud y belleza</option><option>Eventos</option><option>Comercio</option><option>Otro</option>
@@ -460,7 +462,7 @@
       <div class="co-step" data-co-step="4">
         <div class="co-success">
           <div class="co-success__check">✓</div>
-          <h2>¡Gracias!</h2>
+          <h2 id="coSuccessTitle">¡Gracias!</h2>
           <p id="coSuccessMsg">Te enviaremos tu acceso a BizControl muy pronto.</p>
           <button class="btn" data-close>Listo</button>
         </div>
@@ -476,7 +478,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261217c"></script>
-  <script src="js/main.js?v=20261217c"></script>
+  <script src="js/config.js?v=20261217d"></script>
+  <script src="js/main.js?v=20261217d"></script>
 </body>
 </html>
