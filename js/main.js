@@ -6,7 +6,7 @@
   "use strict";
 
   const CFG = window.BIZ_CONFIG || {};
-  const PLANS = CFG.plans || [];
+  const PLANS = (CFG.plans || []).slice(); // config.js de respaldo; loadPlans() los cambia por los de la app
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,8 +21,8 @@
   // `v`: un valor por plan, en lugar de ✓ / —.
   const COMPARE = [
     { group: "Usuarios" },
-    { f: "Usuarios incluidos", v: PLANS.map((p) => String(p.users)) },
-    { f: "Usuario adicional", v: PLANS.map((p) => (p.extraUser ? `+${money(p.extraUser)}/mes` : 0)) },
+    { f: "Usuarios incluidos", v: () => PLANS.map((p) => String(p.users)) },
+    { f: "Usuario adicional", v: () => PLANS.map((p) => (p.extraUser ? `+${money(p.extraUser)}/mes` : 0)) },
     { group: "Ventas" },
     { f: "Cotizaciones por horas o precio fijo", from: "basic" },
     { f: "PDF personalizable con tu logo", from: "basic" },
@@ -226,16 +226,17 @@
 
   /* ---------- Comparar ---------- */
   const cell = (v) => (v === 1 ? '<span class="yes" aria-label="Incluido">✓</span>' : v === 0 ? '<span class="no" aria-label="No incluido">—</span>' : esc(v));
-  $("#compare").innerHTML = `
+  const renderCompare = () => { $("#compare").innerHTML = `
     <table>
       <thead><tr><th></th>${PLANS.map((p) => `<th>${esc(p.name)}<small>${money(p.month)}/mes</small></th>`).join("")}</tr></thead>
       <tbody>
         ${COMPARE.map((r) => r.group
           ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
-          : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(r.v ? r.v[i] : i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
+          : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(r.v ? r.v()[i] : i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
         <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${esc(p.code)}">Comprar</button></td>`).join("")}</tr>
       </tbody>
-    </table>`;
+    </table>`; };
+  renderCompare();
 
   /* =========================================================
      Checkout (solicitud de cuenta)
@@ -243,14 +244,15 @@
   const co = $("#checkout"), coNext = $("#coNext"), coBack = $("#coBack"), coFooter = $("#coFooter");
   let lastFocus = null;
 
-  $("#coPlans").innerHTML = PLANS.map((p) => `
+  const renderCoPlans = () => { $("#coPlans").innerHTML = PLANS.map((p) => `
     <label class="co-opt">
       <input type="radio" name="coPlan" value="${esc(p.code)}" />
       <span>
         <span class="row"><b>BizControl ${esc(p.name)}</b><b class="co-plan-price" data-plan="${esc(p.code)}"></b></span>
         <small>${usersLabel(p)}${p.extraUser ? ` (${extraLabel(p)})` : ""} · ${esc(p.desc)}</small>
       </span>
-    </label>`).join("");
+    </label>`).join(""); };
+  renderCoPlans();
 
   const curPlan = () => PLANS.find((p) => p.code === state.plan) || PLANS[0];
   const updateSummary = () => {
@@ -385,4 +387,30 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   updateLocalnav();
+
+  /* ---------- Planes desde la app (Admin > Planes) ---------- */
+  // Se piden a la app por /api/planes (sin claves de Supabase). Si tarda o falla, siguen los de config.js.
+  const loadPlans = async () => {
+    if (!CFG.plansUrl || !window.fetch) return;
+    const ctl = window.AbortController ? new AbortController() : null;
+    const timer = setTimeout(() => ctl && ctl.abort(), 6000);
+    try {
+      const r = await fetch(CFG.plansUrl, { signal: ctl ? ctl.signal : undefined, credentials: "omit" });
+      if (!r.ok) return;
+      const list = ((await r.json()) || {}).plans;
+      if (!Array.isArray(list) || !list.length) return;
+      const fresh = list.map((p) => ({
+        code: String(p.code), name: String(p.name || p.code), icon: String(p.icon || ""), grad: String(p.grad || ""),
+        desc: String(p.desc || ""), month: Number(p.month) || 0, year: Number(p.year) || 0,
+        users: Number(p.users) || 1, extraUser: Number(p.extraUser) || 0, featured: !!p.featured,
+        includes: String(p.includes || ""), features: Array.isArray(p.features) ? p.features.map(String) : [],
+      }));
+      PLANS.splice(0, PLANS.length, ...fresh);
+      if (!PLANS.some((p) => p.code === state.plan)) state.plan = (PLANS.find((p) => p.featured) || PLANS[0]).code;
+      renderPlans(); renderCompare(); renderCoPlans();
+      if (co.classList.contains("is-open")) { syncInputs(); updateSummary(); }
+    } catch (e) { /* sin conexión con la app: quedan los planes de config.js */ }
+    finally { clearTimeout(timer); }
+  };
+  loadPlans();
 })();
