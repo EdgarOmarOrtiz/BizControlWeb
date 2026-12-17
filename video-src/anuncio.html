@@ -158,14 +158,14 @@
     },
     en: {
       labor: 'Labor', laborRe: /^Labor:/, mat: 'Materials total', matRe: /^Materials total/, calcRe: /^Calculated:/,
-      calc: (s, m, l) => `Calculated: ${s} (items ${m} + labor ${l})`, totals: (s, i) => `Subtotal ${s} · Discount $0.00 · Sales tax ${i}`,
+      calc: (s, m, l) => `Calculated: ${s} (line items ${m} + labor ${l})`, totals: (s, i) => `Subtotal ${s} · Discount $0.00 · Tax ${i}`,
       saveQuote: 'Save quote', quoteSaved: '✓ Quote saved', complete: 'Complete',
-      periodRe: /this period/, period: '3 this period',
+      periodRe: /in this period/, period: '3 in this period',
       note: 'Cabinets and countertop installed. Tomorrow: sink and faucet. The customer approved the color.',
-      noteBy: 'José Medina · 12/17/2026, 3:40 PM', saveNoteRe: /^Save note/, addPhotos: 'Add photos', pickPhotos: 'Take or choose photos',
+      noteBy: 'José Medina · Dec 17, 2026, 3:40 PM', saveNoteRe: /^Save note/, addPhotos: 'Add photos', pickPhotos: 'Take or choose photos',
       photoAt: (i) => `José Medina · 3:4${2 + i} PM`, notes: (n) => `Notes (${n})`, photos: 'Photos', photos4: 'Photos (4)',
       payRe: /^Pay by card/, pay: 'Pay by card', processing: 'Processing…', received: '✓ Payment received',
-      paidToday: 'Paid today · Thank you!', paid: 'Paid', pending: 'Pending',
+      paidToday: 'Paid. Thank you!', paid: 'Paid', pending: 'Pending',
       emailRe: /^Send by email/, email: 'Send by email', sent: '✓ Sent', confirmRe: /^Confirm and record/, confirm: 'Confirm and record', recorded: '✓ Payment recorded',
     },
   }[LANG];

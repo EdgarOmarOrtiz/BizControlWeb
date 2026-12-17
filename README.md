@@ -10,7 +10,14 @@ Sitio estático (HTML + CSS + JS), sin build.
 - Si cambias un texto o una sección en una página, haz el mismo cambio en la otra.
 - Los textos que pinta `js/main.js` (planes, tabla de comparación, solicitud de cuenta) van en pares `t("español", "English")`; el idioma sale del `lang` de `<html>`.
 - En inglés, el nombre, la descripción y las funciones de cada plan salen de `plansEn` en `js/config.js` (por código); los precios y usuarios siguen saliendo de la app.
-- Las capturas de `assets/screens/` son las mismas en las dos páginas (la app en español).
+- Las capturas de la página en inglés están en `assets/screens/en/` (mismos nombres y encuadres que las de español). Salen de las copias de las pantallas de la app en `video-src/screens/en/`, sin tener la app corriendo:
+  ```bash
+  node video-src/translate-screens.js    # pantallas en inglés con el diccionario de la app (video-src/app-en.json)
+  python3 -m http.server 8080 &
+  node screens-src/capture-en.js         # escribe assets/screens/en/*.png
+  ```
+  `video-src/app-en.json` es una copia de `lib/dict.ts` de la app (las traducciones oficiales); si la app cambia sus textos, actualízala con `APP_DIR=../BizControl/bizcontrol-saas node video-src/translate-screens.js --dict`.
+  `video-src/screens/resumen.html` (el Resumen del dueño) está armado con el mismo marcado que `app/panel/page.tsx` y los datos de ejemplo de la captura en español; las demás pantallas son copias de `snapshot.js`.
 
 Cada vez que cambies `css/`, `js/` o el video, sube el número `?v=` de esos archivos en `index.html` y `en/index.html` para que los navegadores descarguen la versión nueva.
 
