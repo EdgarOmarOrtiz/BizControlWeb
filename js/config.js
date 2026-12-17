@@ -3,8 +3,13 @@
    Edita estos valores; no necesitas tocar main.js.
    ========================================================= */
 window.BIZ_CONFIG = {
-  // Dirección donde corre la app (ej. "https://app.tudominio.com"). Activa "Entrar a BizControl".
-  appUrl: "",
+  // Dirección donde corre la app (ej. "https://app.tudominio.com"). Activa "Entrar a BizControl" y "Empieza gratis":
+  // los botones de los planes llevan a <appUrl>/registro, donde la persona crea su cuenta sola y elige su plan al entrar.
+  // Si queda vacío, "Comprar" abre la solicitud de cuenta (por correo o a orderEndpoint), como antes.
+  appUrl: "https://bizcontrol-phi.vercel.app",
+
+  // Días gratis la primera vez que una cuenta contrata (TRIAL_DAYS en lib/billing.ts de la app). 0 = sin oferta.
+  trialDays: 30,
 
   // Número de WhatsApp de ventas en formato internacional sin "+" (ej. "17875551234").
   salesWhatsapp: "",

@@ -57,6 +57,12 @@
   ];
   const tierOf = (code) => Math.max(0, PLANS.findIndex((p) => p.code === code));
 
+  // Registro propio en la app (primer mes gratis): sin appUrl se usa la solicitud de cuenta de siempre
+  const APP = (CFG.appUrl || "").replace(/\/$/, "");
+  const SIGNUP = APP ? APP + "/registro" : "";
+  const TRIAL = SIGNUP && CFG.trialDays ? (CFG.trialDays === 30 ? "Primer mes gratis" : `${CFG.trialDays} días gratis`) : "";
+  const buyLabel = SIGNUP ? (TRIAL ? "Empieza gratis" : "Crear cuenta") : "Comprar";
+
   const state = { cycle: "monthly", plan: (PLANS.find((p) => p.featured) || PLANS[0] || {}).code, step: 1, customer: {} };
   const priceOf = (p, c = state.cycle) => (c === "monthly" ? p.month : p.year);
   const perOf = (c = state.cycle) => (c === "monthly" ? "/mes" : "/año");
@@ -70,7 +76,16 @@
     return `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("BizControl")}&body=${encodeURIComponent(msg)}`;
   };
   $$("[data-contact]").forEach((a) => { a.href = contactUrl(); if (CFG.salesWhatsapp) { a.target = "_blank"; a.rel = "noopener"; } });
-  $$("[data-login]").forEach((a) => { if (CFG.appUrl) a.href = CFG.appUrl.replace(/\/$/, "") + "/login"; else a.remove(); });
+  $$("[data-login]").forEach((a) => { if (APP) a.href = APP + "/login"; else a.remove(); });
+  // Con registro: los "Comprar" bajan a los planes, los botones de cada plan van al registro y no hay bolsa de solicitud
+  if (SIGNUP) {
+    $$("[data-buy]").forEach((a) => { if (a.classList.contains("btn")) a.textContent = buyLabel; });
+    $$("[data-signup]").forEach((a) => { a.href = SIGNUP; });
+    $$("[data-trial]").forEach((el) => { el.hidden = !TRIAL; });
+    $("#bagBtn").hidden = true;
+  } else {
+    $$("[data-signup]").forEach((a) => { a.href = "#planes"; a.setAttribute("data-buy", ""); });
+  }
 
   /* ---------- Menú móvil ---------- */
   const nav = $(".globalnav");
@@ -204,6 +219,10 @@
   setStep(0);
 
   /* ---------- Planes ---------- */
+  // El plan se elige dentro de la app (Elige tu plan) después de crear la cuenta; el registro no recibe el plan
+  const buyBtn = (p, cls) => (SIGNUP
+    ? `<a class="${cls}" href="${esc(SIGNUP)}" aria-label="${esc(buyLabel)}: ${esc(p.name)}">${esc(buyLabel)}</a>`
+    : `<button class="${cls}" data-buy-plan="${esc(p.code)}">Comprar</button>`);
   const plansEl = $("#plans");
   const renderPlans = () => {
     plansEl.innerHTML = PLANS.map((p) => {
@@ -219,7 +238,7 @@
           <p class="plan__users"><b>${usersLabel(p)}</b>${p.extraUser ? `<small>${extraLabel(p)}</small>` : ""}</p>
           ${p.includes ? `<p class="plan__includes">Todo lo de ${esc(p.includes)}, más:</p>` : ""}
           <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-          <button class="btn" data-buy-plan="${esc(p.code)}">Comprar</button>
+          ${buyBtn(p, "btn")}
         </article>`;
     }).join("");
   };
@@ -239,7 +258,7 @@
         ${COMPARE.map((r) => r.group
           ? `<tr class="group"><td colspan="${PLANS.length + 1}">${r.group}</td></tr>`
           : `<tr><td>${r.f}</td>${PLANS.map((_, i) => `<td>${cell(r.v ? r.v()[i] : i >= tierOf(r.from) ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
-        <tr><td></td>${PLANS.map((p) => `<td><button class="btn btn--small" data-buy-plan="${esc(p.code)}">Comprar</button></td>`).join("")}</tr>
+        <tr><td></td>${PLANS.map((p) => `<td>${buyBtn(p, "btn btn--small")}</td>`).join("")}</tr>
       </tbody>
     </table>`; };
   renderCompare();
@@ -301,6 +320,7 @@
     const t = e.target.closest("[data-buy], [data-buy-plan], [data-close], #bagBtn");
     if (!t) return;
     if (t.matches("[data-close]")) { closeCheckout(); return; }
+    if (SIGNUP) return; // con registro, "Comprar" es un enlace normal a #planes
     e.preventDefault();
     openCheckout(t.dataset.buyPlan);
   });

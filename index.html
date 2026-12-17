@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BizControl — Gestión para tu negocio</title>
-  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para negocios de todo tipo. Incluye un video anuncio de 35 segundos y muestra pantallas reales de cotizaciones, proyectos, calendario, finanzas, cobros y el asistente con IA que prepara los mensajes de seguimiento y de cobro, con planes Basic (1 usuario), Pro (hasta 5 usuarios) y Premium (hasta 15 usuarios) y un panel para solicitar una cuenta. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
+  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para negocios de todo tipo. Incluye un video anuncio de 35 segundos y muestra pantallas reales de cotizaciones, proyectos, calendario, finanzas, cobros y el asistente con IA que prepara los mensajes de seguimiento y de cobro, con planes Basic (1 usuario), Pro (hasta 5 usuarios) y Premium (hasta 15 usuarios), primer mes gratis y botones que llevan al registro de la app. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
   <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta, con un asistente con IA que prepara tus seguimientos y cobros. Todo tu negocio en una sola app." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=20261217" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217b" />
 </head>
 <body>
 
@@ -67,7 +67,7 @@
   <main id="top">
 
     <div class="ribbon">
-      <p>Cotiza, organiza tu trabajo y cobra más rápido. Todo tu negocio en una sola app. <a href="#planes" data-buy>Ver planes ›</a></p>
+      <p><span data-trial hidden><b>Primer mes gratis</b> en todos los planes. </span>Cotiza, organiza tu trabajo y cobra más rápido. <a href="#planes" data-buy>Ver planes ›</a></p>
     </div>
 
     <!-- ===== Hero ===== -->
@@ -76,7 +76,7 @@
         <p class="eyebrow">Gestión para tu negocio</p>
         <h1 class="hero__title">BizControl</h1>
         <p class="hero__tagline">Cada proyecto. <span class="grad-text">Bajo control.</span></p>
-        <p class="hero__price">De la cotización al cobro, en una sola app.</p>
+        <p class="hero__price">De la cotización al cobro, en una sola app.<span data-trial hidden><br/>Primer mes gratis en todos los planes.</span></p>
         <div class="hero__ctas">
           <a href="#planes" class="btn" data-buy>Comprar</a>
           <a href="#cotizaciones" class="btn btn--ghost">Más información</a>
@@ -352,12 +352,13 @@
     <section class="section section--gray" id="planes">
       <div class="container center">
         <h2 class="display reveal">Elige tu BizControl.</h2>
+        <p class="plans-trial reveal" data-trial hidden><b>Tu primer mes es gratis</b> en cualquier plan. Crea tu cuenta, elige tu plan al entrar y pon tu tarjeta: el primer cobro llega al mes.</p>
         <div class="billing-toggle reveal" role="radiogroup" aria-label="Ciclo de facturación">
           <button class="is-on" data-cycle="monthly" role="radio" aria-checked="true">Mensual</button>
           <button data-cycle="yearly" role="radio" aria-checked="false">Anual <em>2 meses gratis</em></button>
         </div>
         <div class="plans" id="plans"></div>
-        <p class="fineprint">Precios en USD. IVU no incluido. Pago con tarjeta mediante Stripe; cada pago renueva tu licencia automáticamente.</p>
+        <p class="fineprint">Precios en USD. IVU no incluido. Pago con tarjeta mediante Stripe; cada pago renueva tu licencia automáticamente. <span data-trial hidden>El mes gratis aplica la primera vez que tu cuenta contrata un plan; puedes cambiar de plan o cancelar cuando quieras desde Ajustes.</span></p>
       </div>
     </section>
 
@@ -382,6 +383,7 @@
           <details class="reveal"><summary>¿Qué hace el asistente con IA?</summary><p>Cada mañana revisa tus cotizaciones sin respuesta y tus facturas vencidas, y prepara el mensaje de seguimiento o de cobro para cada cliente. Tú lo revisas, lo editas si quieres y lo envías desde tu correo o tu WhatsApp: el asistente nunca envía nada por su cuenta. Tus montos, teléfonos y correos no se le envían a la IA. Es un complemento que se activa en tu cuenta; <a href="#" data-contact>pregúntanos cómo activarlo</a>.</p></details>
           <details class="reveal"><summary>¿Mis empleados ven mis precios?</summary><p>No. Con Pro o Premium, cada empleado tiene su propio acceso y solo ve los trabajos que tiene asignados, sin costos, márgenes ni finanzas. Puedes permitir que algunos hagan cotizaciones sin mostrarles tus costos.</p></details>
           <details class="reveal"><summary>¿Puedo importar o exportar mis datos?</summary><p>Sí. Con Pro o Premium, desde Ajustes exportas tus cotizaciones, trabajos, facturas e inventario a CSV y un respaldo completo en JSON. Premium añade los informes financieros en PDF y CSV. También puedes cargar datos de ejemplo para explorar la plataforma antes de empezar.</p></details>
+          <details class="reveal" data-trial hidden><summary>¿Cómo empiezo?</summary><p>Toca <b>Empieza gratis</b>, crea tu cuenta con tu correo y una contraseña, y elige tu plan al entrar. Pones tu tarjeta en Stripe, pero el primer mes es gratis: el primer cobro llega al mes y después Stripe cobra solo cada mes o cada año. Desde Ajustes → Mi suscripción puedes cambiar de plan o cancelar cuando quieras.</p></details>
           <details class="reveal"><summary>¿Qué pasa si no renuevo?</summary><p>Tu licencia se renueva sola con cada pago. Si un pago falla o la licencia vence, puedes elegir un plan de nuevo para recuperar el acceso a todos tus datos.</p></details>
         </div>
       </div>
@@ -405,7 +407,7 @@
       <p class="footer__note">Las pantallas muestran BizControl con datos de ejemplo. Los precios son de referencia y pueden cambiar; IVU no incluido.</p>
       <div class="footer__cols">
         <div><h4>Producto</h4><a href="#cotizaciones">Cotizaciones</a><a href="#proyectos">Proyectos</a><a href="#calendario">Calendario y equipo</a><a href="#finanzas">Finanzas</a><a href="#cobros">Cobros</a><a href="#asistente">Asistente con IA</a></div>
-        <div><h4>Comprar</h4><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#" data-contact>Hablar con ventas</a></div>
+        <div><h4>Comprar</h4><a href="#planes" data-signup>Crear cuenta</a><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#" data-contact>Hablar con ventas</a></div>
         <div><h4>Soporte</h4><a href="#faq">Preguntas frecuentes</a><a href="#" data-login>Entrar a BizControl</a></div>
         <div><h4>Empresa</h4><a href="#top">Acerca de BizControl</a><a href="#seguridad">Privacidad y seguridad</a></div>
       </div>
@@ -474,7 +476,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261217b"></script>
-  <script src="js/main.js?v=20261217b"></script>
+  <script src="js/config.js?v=20261217c"></script>
+  <script src="js/main.js?v=20261217c"></script>
 </body>
 </html>

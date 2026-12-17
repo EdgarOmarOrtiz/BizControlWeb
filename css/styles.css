@@ -573,3 +573,10 @@ body.no-scroll { overflow: hidden; }
 .pm--cash { background: #0a9f5a; font-size: 18px; }
 @media (max-width: 1068px) { .icon-row { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 734px) { .icon-row { grid-template-columns: 1fr; } }
+
+/* Oferta del mes gratis sobre los planes */
+.plans-trial { max-width: 640px; margin: 20px auto 0; font-size: 19px; color: var(--gray-3); }
+.plans-trial b { color: var(--green); }
+
+/* El atributo hidden siempre esconde (algunos botones tienen display propio) */
+[hidden] { display: none !important; }
