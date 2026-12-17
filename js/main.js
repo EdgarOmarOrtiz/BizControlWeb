@@ -11,6 +11,8 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const money = (n) => { const v = Math.round(n * 100) / 100; return "$" + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  // Solo colores/degradados simples: evita que un valor de la API rompa el atributo style (XSS)
+  const safeGrad = (g) => (/^linear-gradient\(\s*\d{1,3}deg\s*(,\s*#[0-9a-f]{3,8}(\s+\d{1,3}%)?\s*){2,4}\)$/i.test(String(g || "")) ? String(g) : "linear-gradient(135deg,#7b9bff,#3361ff)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // Usuarios de cada plan (config.js: `users` y `extraUser`)
@@ -49,7 +51,7 @@
     { f: "Español e inglés", from: "basic" },
     { f: "App web: funciona en cualquier navegador", from: "basic" },
   ];
-  const tierOf = (code) => Math.max(0, PLANS.findIndex((p) => p.code === code));
+  const tierOf = (code) => { const i = PLANS.findIndex((p) => p.code === code); return i < 0 ? Infinity : i; }; // si ningún plan tiene ese código, no se marca como incluido
 
   const state = { cycle: "monthly", plan: (PLANS.find((p) => p.featured) || PLANS[0] || {}).code, step: 1, customer: {} };
   const priceOf = (p, c = state.cycle) => (c === "monthly" ? p.month : p.year);
@@ -205,7 +207,7 @@
       return `
         <article class="plan ${p.featured ? "plan--featured" : ""}">
           ${p.featured ? '<span class="plan__badge">Más popular</span>' : ""}
-          <div class="plan__icon" style="--g:${p.grad}">${esc(p.icon)}</div>
+          <div class="plan__icon" style="--g:${esc(safeGrad(p.grad))}">${esc(p.icon)}</div>
           <h3>${esc(p.name)}</h3>
           <p class="plan__desc">${esc(p.desc)}</p>
           <p class="plan__price">${money(priceOf(p))}<small>${perOf()}</small></p>
@@ -342,7 +344,7 @@
     if (CFG.orderEndpoint) {
       const res = await fetch(CFG.orderEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(order) });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      return;
+      return true;
     }
     const c = order.customer;
     const body = [
@@ -351,6 +353,7 @@
       `Usuarios incluidos: ${order.users}${order.extraUserPrice ? ` (+${money(order.extraUserPrice)}/mes por usuario adicional)` : ""}`,
     ].join("\n");
     window.location.href = `mailto:${CFG.salesEmail}?subject=${encodeURIComponent("Nueva cuenta BizControl: " + c.biz)}&body=${encodeURIComponent(body)}`;
+    return false; // solo se abrió el correo: falta que el cliente lo envíe
   };
 
   coNext.addEventListener("click", async () => {
@@ -359,12 +362,15 @@
     const p = curPlan();
     coNext.disabled = true; coNext.textContent = "Enviando…";
     try {
-      await submitOrder({
+      const sent = await submitOrder({
         plan: p.code, planName: p.name, interval: state.cycle === "yearly" ? "year" : "month",
         price: priceOf(p), users: p.users, extraUserPrice: p.extraUser || 0,
         customer: state.customer, createdAt: new Date().toISOString(),
       });
-      $("#coSuccessMsg").textContent = `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`;
+      $("#coSuccessTitle").textContent = sent ? "¡Gracias!" : "Último paso: envía el correo.";
+      $("#coSuccessMsg").textContent = sent
+        ? `Recibimos tu solicitud de BizControl ${p.name}. Te escribiremos a ${state.customer.email} con tu acceso y el enlace de pago.`
+        : `Abrimos un correo a ${CFG.salesEmail} con tu solicitud de BizControl ${p.name}. Envíalo para que creemos tu cuenta. Si no se abrió, escríbenos a esa dirección con tus datos.`;
       $("#bagBadge").hidden = false;
       goStep(4);
     } catch (err) {
@@ -399,12 +405,13 @@
       if (!r.ok) return;
       const list = ((await r.json()) || {}).plans;
       if (!Array.isArray(list) || !list.length) return;
-      const fresh = list.map((p) => ({
+      const fresh = list.filter((p) => p && p.code && Number(p.month) > 0 && Number(p.year) > 0).map((p) => ({
         code: String(p.code), name: String(p.name || p.code), icon: String(p.icon || ""), grad: String(p.grad || ""),
         desc: String(p.desc || ""), month: Number(p.month) || 0, year: Number(p.year) || 0,
         users: Number(p.users) || 1, extraUser: Number(p.extraUser) || 0, featured: !!p.featured,
         includes: String(p.includes || ""), features: Array.isArray(p.features) ? p.features.map(String) : [],
       }));
+      if (!fresh.length) return;
       PLANS.splice(0, PLANS.length, ...fresh);
       if (!PLANS.some((p) => p.code === state.plan)) state.plan = (PLANS.find((p) => p.featured) || PLANS[0]).code;
       renderPlans(); renderCompare(); renderCoPlans();

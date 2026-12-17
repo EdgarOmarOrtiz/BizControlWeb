@@ -23,7 +23,9 @@ python3 -m http.server 8080
 - La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye.
 - `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas").
 - `appUrl`: dirección de la app; activa el enlace "Entrar a BizControl".
-- `orderEndpoint`: URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, la solicitud se envía por correo a `salesEmail`.
+- `orderEndpoint`: URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, se abre un correo a `salesEmail` y la página le pide al cliente que lo envíe. El servidor no debe fiarse del precio que llega en la solicitud: tómalo del plan.
+
+`index.html` tiene una Content-Security-Policy: si usas `plansUrl` u `orderEndpoint` en otro dominio, añádelo a `connect-src`.
 
 El flujo de compra sigue el de la app: el cliente pide su cuenta → tú la creas en Admin > Clientes con su licencia → le envías el enlace de pago de Stripe y cada pago renueva la licencia.
 
