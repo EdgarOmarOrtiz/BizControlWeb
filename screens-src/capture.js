@@ -1,28 +1,62 @@
-// Genera las capturas de assets/screens a partir de estas pantallas.
-// Uso: node screens-src/capture.js   (con el servidor local: python3 -m http.server 8765)
+// Genera las capturas de assets/screens desde la app real de BizControl (repo EdgarOmarOrtiz/BizControl).
+// Necesita la app corriendo con datos de ejemplo (ver screens-src/seed.js y el README) y una cuenta Premium con asistente.
+// Uso: APP=http://localhost:3000 EMAIL=… PASSWORD=… node screens-src/capture.js
 const { chromium } = require('playwright');
 const path = require('path');
 const OUT = path.join(__dirname, '..', 'assets', 'screens');
-const BASE = process.env.BASE || 'http://localhost:8765/screens-src/';
+const APP = (process.env.APP || 'http://localhost:3000').replace(/\/$/, '');
+const EMAIL = process.env.EMAIL, PASSWORD = process.env.PASSWORD;
+// Dirección que se muestra en los enlaces de pago de las capturas, en lugar de la del servidor local
+const SHOWN_URL = process.env.SHOWN_URL || 'https://bizcontrol.app';
+const DESK = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 };
+
+// [archivo, tamaño, ruta, preparar(page)]
 const SHOTS = [
-  ['resumen', { width: 1440, height: 900 }],
-  ['proyectos', { width: 1440, height: 900 }],
-  ['agenda', { width: 1440, height: 900 }],
-  ['finanzas', { width: 1440, height: 900 }],
-  ['resumen', { width: 390, height: 844 }, 'resumen-movil'],
-  ['cotizar', { width: 390, height: 844 }, 'cotizar-movil'],
-  ['proyectos', { width: 390, height: 844 }, 'proyectos-movil'],
-  ['pago', { width: 390, height: 844 }, 'pago-movil'],
+  ['resumen', DESK, '/panel'],
+  ['proyectos', DESK, '/panel/trabajos'],
+  ['agenda', DESK, '/panel/agenda'],
+  ['finanzas', DESK, '/panel/finanzas', (p) => scrollTo(p, 'Cómo te fue', 110)],
+  ['asistente', DESK, '/panel/asistente'],
+  ['resumen-movil', PHONE, '/panel'],
+  ['cotizar-movil', PHONE, '/panel/cotizar', fillQuote],
+  ['proyectos-movil', PHONE, '/panel/trabajos'],
+  ['pago-movil', PHONE, 'PAY', (p) => p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))],
+  ['asistente-movil', PHONE, '/panel/asistente', (p) => scrollTo(p, /^Cobros/, 70)],
 ];
+
+// Baja hasta el primer elemento con ese texto, dejándolo a `offset` px del borde superior
+async function scrollTo(p, text, offset = 0) {
+  await p.getByText(text, { exact: false }).first().evaluate((el, o) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - o), offset);
+}
+
+// Cotización nueva a medio llenar: cliente, proyecto, horas y dos materiales del inventario
+async function fillQuote(p) {
+  const cust = p.locator('input[role=combobox]');
+  await cust.fill('Residencia Mo');
+  await p.locator('#cust-list li').first().click();
+  await p.getByLabel('Proyecto / servicio').fill('Pintura interior y reparación de paredes');
+  await p.getByLabel('Horas requeridas').fill('32');
+  await p.getByLabel('Tarifa al cliente ($/h)').fill('70');
+  await p.getByLabel('Costo interno ($/h)').fill('45');
+  await p.getByLabel('IVU %').fill('11.5');
+  const inv = p.getByPlaceholder('Buscar en tu inventario');
+  for (const [name, qty] of [['Pintura interior', 14], ['Cemento', 10]]) {
+    await inv.fill(name);
+    await p.locator('button:has-text("Añadir")').first().click();
+    await p.locator('input.qty').last().fill(String(qty));
+  }
+  await inv.fill('');
+  await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+}
+
 // Barra de estado y barra de inicio de un iPhone para que las capturas móviles se vean reales
 function addPhoneChrome() {
   const css = `
-    body{padding-top:54px!important}
-    .sb{position:fixed;top:0;left:0;right:0;height:54px;z-index:999;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 46px;font:600 17px -apple-system,"SF Pro Text","Poppins",sans-serif;color:#1b2559;background:var(--bg,#f4f7fe)}
+    .sb{position:fixed;top:0;left:0;right:0;height:50px;z-index:9999;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 46px;font:600 17px -apple-system,"SF Pro Text","Poppins",sans-serif;color:#1b2559;background:var(--bg,#f4f7fe)}
     .sb span{display:flex;gap:6px;align-items:center}
-    .hi{position:fixed;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:9px;background:#1b2559;z-index:1000}
-    aside{padding-bottom:26px!important}
-    main{padding-bottom:120px!important}`;
+    .hi{position:fixed;left:50%;bottom:6px;width:134px;height:5px;margin-left:-67px;border-radius:9px;background:#1b2559;z-index:10000}
+    html{scroll-padding-top:50px}
+    body{border-top:50px solid var(--bg,#f4f7fe)}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const sb = document.createElement('div'); sb.className = 'sb';
   sb.innerHTML = `<b style="font-weight:600">9:41</b><span>
@@ -33,16 +67,44 @@ function addPhoneChrome() {
   const hi = document.createElement('div'); hi.className = 'hi'; document.body.appendChild(hi);
 }
 
+// Cambia la dirección del servidor local por la que se muestra en las capturas
+function hideLocalUrl([from, to]) {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.split(from).join(to);
+  document.querySelectorAll('textarea,input').forEach((el) => { if (el.value.includes(from)) el.value = el.value.split(from).join(to); });
+}
+
 (async () => {
+  if (!EMAIL || !PASSWORD) throw new Error('Faltan EMAIL y PASSWORD de la cuenta de ejemplo');
   const b = await chromium.launch();
-  for (const [page, vp, name] of SHOTS) {
-    const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2 });
-    await p.goto(BASE + page + '.html');
+  const login = await b.newContext();
+  await login.addCookies([{ name: 'lang', value: 'es', url: APP }, { name: 'theme', value: 'light', url: APP }]);
+  const lp = await login.newPage();
+  await lp.goto(APP + '/login');
+  await lp.fill('input[name=email]', EMAIL);
+  await lp.fill('input[name=password]', PASSWORD);
+  await Promise.all([lp.waitForURL(/\/panel/, { timeout: 30000 }), lp.click('button.block')]);
+  // Enlace de pago de una factura con saldo (para "pago-movil")
+  // (sale del primer mensaje de cobro del asistente)
+  await lp.goto(APP + '/panel/asistente');
+  const pay = process.env.PAY_PATH || ((await lp.content()).match(/\/pay\/[0-9a-f-]{36}/) || [])[0];
+  const state = await login.storageState();
+  await login.close();
+
+  for (const [name, vp, route, prepare] of SHOTS) {
+    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2, storageState: state, hasTouch: vp.width < 500, isMobile: vp.width < 500 });
+    const p = await ctx.newPage();
+    const url = route === 'PAY' ? (pay && new URL(pay, APP).href) : APP + route;
+    if (!url) { console.warn('Sin enlace de pago: omito', name); await ctx.close(); continue; }
+    await p.goto(url, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
+    if (prepare) await prepare(p);
+    await p.evaluate(hideLocalUrl, [APP, SHOWN_URL]);
     if (vp.width < 500) await p.evaluate(addPhoneChrome);
-    await p.waitForTimeout(300);
-    await p.screenshot({ path: path.join(OUT, (name || page) + '.png') });
-    await p.close();
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(OUT, name + '.png') });
+    console.log('✓', name);
+    await ctx.close();
   }
   await b.close();
-})();
+})().catch((e) => { console.error(e); process.exit(1); });

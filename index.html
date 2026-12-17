@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BizControl — Gestión para tu negocio</title>
-  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para negocios de todo tipo. Incluye un video anuncio de 35 segundos y muestra pantallas de cotizaciones, proyectos, calendario, finanzas y cobros, con planes Basic (1 usuario), Pro (hasta 5 usuarios) y Premium (hasta 15 usuarios) y un panel para solicitar una cuenta. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
-  <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta. Todo tu negocio en una sola app." />
+  <meta name="claude:search" content="Página de venta de BizControl, una app de gestión para negocios de todo tipo. Incluye un video anuncio de 35 segundos (con el asistente con IA y el primer mes gratis) y muestra pantallas reales de cotizaciones, proyectos, calendario, finanzas, cobros y el asistente con IA que prepara los mensajes de seguimiento y de cobro, con planes Basic (1 usuario), Pro (hasta 5 usuarios) y Premium (hasta 15 usuarios), primer mes gratis y botones que llevan al registro de la app. Estilo de página de producto oscura con capturas en marcos de laptop y teléfono." />
+  <meta name="description" content="BizControl: cotizaciones, proyectos, calendario del equipo, inventario, finanzas y cobros con ATH Móvil, PayPal y tarjeta, con un asistente con IA que prepara tus seguimientos y cobros. Todo tu negocio en una sola app." />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://bizcontrol-phi.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preload" href="assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=20261211b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217b" />
 </head>
 <body>
 
@@ -28,6 +28,7 @@
         <li><a href="#calendario">Calendario</a></li>
         <li><a href="#finanzas">Finanzas</a></li>
         <li><a href="#cobros">Cobros</a></li>
+        <li><a href="#asistente">Asistente IA</a></li>
         <li><a href="#planes">Planes</a></li>
         <li><a href="#faq">Soporte</a></li>
       </ul>
@@ -47,6 +48,7 @@
       <a href="#calendario">Calendario</a>
       <a href="#finanzas">Finanzas</a>
       <a href="#cobros">Cobros</a>
+      <a href="#asistente">Asistente IA</a>
       <a href="#planes">Planes</a>
       <a href="#faq">Soporte</a>
     </div>
@@ -67,7 +69,7 @@
   <main id="top">
 
     <div class="ribbon">
-      <p>Cotiza, organiza tu trabajo y cobra más rápido. Todo tu negocio en una sola app. <a href="#planes" data-buy>Ver planes ›</a></p>
+      <p><span data-trial hidden><b>Primer mes gratis</b> en todos los planes. </span>Cotiza, organiza tu trabajo y cobra más rápido. <a href="#planes" data-buy>Ver planes ›</a></p>
     </div>
 
     <!-- ===== Hero ===== -->
@@ -76,7 +78,7 @@
         <p class="eyebrow">Gestión para tu negocio</p>
         <h1 class="hero__title">BizControl</h1>
         <p class="hero__tagline">Cada proyecto. <span class="grad-text">Bajo control.</span></p>
-        <p class="hero__price">De la cotización al cobro, en una sola app.</p>
+        <p class="hero__price">De la cotización al cobro, en una sola app.<span data-trial hidden><br/>Primer mes gratis en todos los planes.</span></p>
         <div class="hero__ctas">
           <a href="#planes" class="btn" data-buy>Comprar</a>
           <a href="#cotizaciones" class="btn btn--ghost">Más información</a>
@@ -87,7 +89,7 @@
       <div class="hero__stage">
         <div class="device device--laptop parallax" data-speed="0.06">
           <div class="device__screen">
-            <img src="assets/screens/resumen.png" alt="Resumen de BizControl: cotizaciones abiertas, proyectos en proceso, por cobrar y agenda de los próximos 7 días" width="1440" height="900" />
+            <img src="assets/screens/resumen.png" alt="Resumen de BizControl: lo que hay que atender hoy, dinero por cobrar, la semana del equipo y las cotizaciones" width="1440" height="900" />
           </div>
           <div class="device__base"></div>
         </div>
@@ -104,8 +106,8 @@
         <h2 class="section-headline reveal">BizControl en 35 segundos.</h2>
       </div>
       <div class="video-frame reveal">
-        <video id="promoVideo" controls playsinline preload="metadata" poster="assets/video/bizcontrol-anuncio-poster.jpg" width="1920" height="1080" aria-label="Anuncio de BizControl">
-          <source src="assets/video/bizcontrol-anuncio.mp4" type="video/mp4" />
+        <video id="promoVideo" controls playsinline preload="metadata" poster="assets/video/bizcontrol-anuncio-poster.jpg?v=20261217c" width="1920" height="1080" aria-label="Anuncio de BizControl">
+          <source src="assets/video/bizcontrol-anuncio.mp4?v=20261217c" type="video/mp4" />
           Tu navegador no puede reproducir este video. <a href="assets/video/bizcontrol-anuncio.mp4">Descárgalo aquí</a>.
         </video>
         <button class="video-frame__play" id="promoPlay" aria-label="Reproducir el anuncio">
@@ -121,6 +123,10 @@
       </div>
       <div class="gallery" id="gallery" tabindex="0" aria-label="Lo más destacado">
         <div class="gallery__track">
+          <article class="card-hl" style="--a:#0ea5e9;--b:#0b3a5c">
+            <p>Empieza el día sabiendo qué hacer.<br/><strong>Mensajes por revisar, facturas vencidas, trabajos atrasados y stock bajo, en una sola lista.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="assets/screens/resumen-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
           <article class="card-hl" style="--a:#3361ff;--b:#13206b">
             <p>Cotiza en minutos.<br/><strong>Horas × tarifa o precio fijo, con materiales de tu inventario y PDF profesional.</strong></p>
             <div class="card-hl__shot"><div class="phone"><img src="assets/screens/cotizar-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
@@ -133,12 +139,16 @@
             <p>Cobra como prefieran tus clientes.<br/><strong>ATH Móvil, PayPal o tarjeta, con un enlace por WhatsApp.</strong></p>
             <div class="card-hl__shot"><div class="phone"><img src="assets/screens/pago-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
           </article>
+          <article class="card-hl" style="--a:#a855f7;--b:#3b0f6b">
+            <p>Un asistente con IA para cobrar.<br/><strong>Prepara cada seguimiento y cada recordatorio de pago. Tú lo revisas y lo envías.</strong></p>
+            <div class="card-hl__shot"><div class="phone"><img src="assets/screens/asistente-movil.png" alt="" loading="lazy" width="390" height="844" /></div></div>
+          </article>
           <article class="card-hl" style="--a:#ff9f0a;--b:#6b3300">
             <p>Tus números, claros.<br/><strong>Ventas, beneficio, margen real y ProfitScore, en el plan Premium.</strong></p>
             <div class="card-hl__art"><span class="big">82<small>/100</small></span></div>
           </article>
           <article class="card-hl" style="--a:#ff375f;--b:#5e0d22">
-            <p>Español o inglés.<br/><strong>Cada usuario elige su idioma.</strong></p>
+            <p>Español o inglés.<br/><strong>Cada usuario elige su idioma y, si quiere, el modo oscuro.</strong></p>
             <div class="card-hl__art"><span class="big">ES<small>/EN</small></span></div>
           </article>
         </div>
@@ -168,6 +178,7 @@
             <li class="reveal"><b>Materiales del inventario.</b><span>Con Pro o Premium, elige artículos con su costo y precio, y te avisa si no hay stock suficiente.</span></li>
             <li class="reveal"><b>PDF que cuida tus números.</b><span>Tú decides qué ve el cliente. Los costos, el margen y las notas internas nunca salen en el PDF.</span></li>
             <li class="reveal"><b>Del sí al trabajo.</b><span>Cuando el cliente acepta, la cotización se convierte en proyecto y se asigna al mismo responsable.</span></li>
+            <li class="reveal"><b>Historial con fecha y hora.</b><span>Cada cotización guarda cuándo se creó, se envió y se aceptó, y cada factura cada pago que recibió.</span></li>
           </ul>
         </div>
       </div>
@@ -181,7 +192,7 @@
       </div>
       <div class="wide-shot reveal">
         <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
-          <img src="assets/screens/proyectos.png" alt="Tablero de proyectos de BizControl con 4 columnas: por programar, programado, en proceso y completado" loading="lazy" />
+          <img src="assets/screens/proyectos.png" alt="Tablero de proyectos de BizControl con 4 columnas: por programar, programados, en proceso y completados" loading="lazy" />
         </div>
       </div>
       <div class="sticky-story" id="stickyStory">
@@ -256,6 +267,7 @@
         <p class="eyebrow eyebrow--orange reveal">Finanzas</p>
         <span class="tier-tag reveal">Plan Premium</span>
         <h2 class="display reveal">Sabe cuánto ganas<br/>en cada trabajo.</h2>
+        <p class="lead reveal">Todo en cuatro pestañas: <b>Resumen</b> con ventas, beneficio y lo que te deben; <b>Por cobrar</b> con cada factura y su historial de pagos; <b>Caja</b> con tus entradas y salidas; y <b>Análisis</b> con la rentabilidad por cliente, la productividad y tu ProfitScore.</p>
         <div class="stats-grid">
           <div class="stat-card reveal"><span class="stat__num" data-count="100" data-suffix="">0</span><p>puntos de ProfitScore: margen, cobranza, productividad y puntualidad</p></div>
           <div class="stat-card reveal"><span class="stat__num" data-count="5" data-suffix=" CSV">0</span><p>exportaciones: resumen, trabajos, facturas, caja y cotizaciones</p></div>
@@ -264,7 +276,7 @@
       </div>
       <div class="wide-shot reveal">
         <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
-          <img src="assets/screens/finanzas.png" alt="Pantalla de finanzas de BizControl con ventas, beneficio, margen y gráfica mensual" loading="lazy" />
+          <img src="assets/screens/finanzas.png" alt="Finanzas de BizControl: ventas y beneficio del año, lo que te deben, saldo de caja y gráfica de ventas y beneficio por mes" loading="lazy" />
         </div>
       </div>
     </section>
@@ -276,23 +288,53 @@
           <div>
             <p class="eyebrow eyebrow--green reveal">Cobros</p>
             <h2 class="display reveal">Envía el enlace.<br/><span class="grad-text grad-text--green">Cobra hoy.</span></h2>
-            <p class="lead reveal">Cada factura tiene su propio enlace de pago para copiar o enviar por WhatsApp. Tu cliente paga como prefiera y los pagos con tarjeta se registran solos.</p>
+            <p class="lead reveal">Cada factura tiene su propio enlace de pago, con el detalle de la factura, para copiar o enviar por WhatsApp. Tu cliente paga como prefiera y los pagos con tarjeta se registran solos. Si te paga por otro medio, te avisa desde el mismo enlace y tú lo confirmas con un toque.</p>
             <ul class="pay-methods">
               <li class="reveal"><span class="pm pm--ath">ATH</span><b>ATH Móvil</b></li>
               <li class="reveal"><span class="pm pm--pp">PP</span><b>PayPal.me</b></li>
               <li class="reveal"><span class="pm pm--card">💳︎</span><b>Tarjeta (Stripe)</b></li>
               <li class="reveal"><span class="pm pm--wa">WA</span><b>Envío por WhatsApp</b></li>
+              <li class="reveal pay-methods__wide"><span class="pm pm--cash">$</span><b>Efectivo, cheque y transferencia</b><small>Se anotan con su método, referencia y hora.</small></li>
             </ul>
           </div>
           <div class="split__phone reveal">
-            <div class="phone phone--split"><img src="assets/screens/pago-movil.png" alt="Página de pago de una factura con opciones de tarjeta, ATH Móvil y PayPal" loading="lazy" width="390" height="844" /></div>
+            <div class="phone phone--split"><img src="assets/screens/pago-movil.png" alt="Página de pago de una factura con su balance y las opciones de tarjeta, PayPal, ATH Móvil y avisar que ya pagó" loading="lazy" width="390" height="844" /></div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ===== Asistente con IA ===== -->
+    <section class="section section--dark" id="asistente">
+      <div class="container">
+        <p class="eyebrow eyebrow--purple reveal">Asistente con IA</p>
+        <span class="tier-tag reveal">Complemento</span>
+        <h2 class="display reveal">Tus seguimientos y cobros,<br/><span class="grad-text">ya escritos.</span></h2>
+        <p class="lead reveal">Cada mañana el asistente revisa las cotizaciones sin respuesta y las facturas vencidas, y deja listo el mensaje para cada cliente, con su nombre, el saldo y el enlace de pago. Lo lees, lo cambias si quieres y lo envías desde tu correo o tu WhatsApp. Nunca envía nada por su cuenta.</p>
+      </div>
+      <div class="wide-shot reveal">
+        <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
+          <img src="assets/screens/asistente.png" alt="Asistente de BizControl con un pago por confirmar y mensajes de cobro listos para enviar por correo o WhatsApp" loading="lazy" />
+        </div>
+      </div>
+      <div class="container">
+        <div class="split">
+          <div class="split__phone reveal">
+            <div class="phone phone--split"><img src="assets/screens/asistente-movil.png" alt="Mensaje de cobro preparado por el asistente en el teléfono, con los botones Enviar por correo, Enviar por WhatsApp, Editar y Ya me pagó" loading="lazy" width="390" height="844" /></div>
+          </div>
+          <ul class="feature-list feature-list--dark">
+            <li class="reveal"><b>Seguimiento de cotizaciones.</b><span>Te recuerda las cotizaciones enviadas que no han tenido respuesta y las que están por vencer.</span></li>
+            <li class="reveal"><b>Recordatorios de cobro.</b><span>Primer y segundo recordatorio para cada factura vencida, y te avisa cuándo es mejor llamar.</span></li>
+            <li class="reveal"><b>Pagos por confirmar.</b><span>Cuando un cliente avisa que pagó por ATH Móvil, PayPal o transferencia, lo confirmas y el cobro queda registrado.</span></li>
+            <li class="reveal"><b>Tú decides qué sale.</b><span>Revisas, editas o descartas cada mensaje. Tus montos, teléfonos y correos no se le envían a la IA: se completan al mostrar el mensaje.</span></li>
+          </ul>
+        </div>
+        <p class="fineprint fineprint--dark reveal">El asistente es un complemento que se activa en tu cuenta. <a href="#" data-contact>Pregúntanos cómo activarlo ›</a></p>
+      </div>
+    </section>
+
     <!-- ===== Seguridad ===== -->
-    <section class="section section--dark" id="seguridad">
+    <section class="section section--light" id="seguridad">
       <div class="container center">
         <div class="lock reveal" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="88" height="88"><rect x="12" y="28" width="40" height="30" rx="7" fill="url(#lg)"/><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="url(#lg)" stroke-width="5"/><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3361ff"/><stop offset="1" stop-color="#7b5cfa"/></linearGradient></defs></svg>
@@ -302,6 +344,7 @@
         <ul class="icon-row">
           <li class="reveal"><span>🔒︎</span><b>Datos aislados por empresa</b><small>Nadie más ve tus clientes ni tus números.</small></li>
           <li class="reveal"><span>👥︎</span><b>Permisos por rol</b><small>Dueño y equipo con accesos distintos.</small></li>
+          <li class="reveal"><span>🔑︎</span><b>Acceso protegido</b><small>Contraseñas seguras, límite de intentos y sesiones que vencen solas.</small></li>
           <li class="reveal"><span>📱︎</span><b>App web</b><small>Desde el navegador de tu computadora, iPhone, iPad o Android.</small></li>
         </ul>
       </div>
@@ -311,12 +354,13 @@
     <section class="section section--gray" id="planes">
       <div class="container center">
         <h2 class="display reveal">Elige tu BizControl.</h2>
+        <p class="plans-trial reveal" data-trial hidden><b>Tu primer mes es gratis</b> en cualquier plan. Crea tu cuenta, elige tu plan al entrar y pon tu tarjeta: el primer cobro llega al mes.</p>
         <div class="billing-toggle reveal" role="radiogroup" aria-label="Ciclo de facturación">
           <button class="is-on" data-cycle="monthly" role="radio" aria-checked="true">Mensual</button>
           <button data-cycle="yearly" role="radio" aria-checked="false">Anual <em>2 meses gratis</em></button>
         </div>
         <div class="plans" id="plans"></div>
-        <p class="fineprint">Precios en USD. IVU no incluido. Pago con tarjeta mediante Stripe; cada pago renueva tu licencia automáticamente.</p>
+        <p class="fineprint">Precios en USD. IVU no incluido. Pago con tarjeta mediante Stripe; cada pago renueva tu licencia automáticamente. <span data-trial hidden>El mes gratis aplica la primera vez que tu cuenta contrata un plan; puedes cambiar de plan o cancelar cuando quieras desde Ajustes.</span></p>
       </div>
     </section>
 
@@ -334,12 +378,14 @@
         <h2 class="section-headline section-headline--dark reveal">Preguntas frecuentes.</h2>
         <div class="faq">
           <details class="reveal"><summary>¿Para qué tipo de negocio es BizControl?</summary><p>Para cualquier negocio que cotiza, organiza trabajos o servicios y cobra facturas, trabajes solo o con un equipo.</p></details>
-          <details class="reveal"><summary>¿En qué dispositivos funciona?</summary><p>BizControl es una app web: funciona en el navegador de cualquier computadora, iPhone, iPad o Android.</p></details>
+          <details class="reveal"><summary>¿En qué dispositivos funciona?</summary><p>BizControl es una app web: funciona en el navegador de cualquier computadora, iPhone, iPad o Android. Cada usuario elige en Ajustes su idioma (español o inglés) y el modo claro u oscuro.</p></details>
           <details class="reveal"><summary>¿Qué incluye cada plan?</summary><p>Basic incluye cotizaciones, proyectos y facturas con enlace de pago. Pro añade todas las demás funciones: calendario, equipo con acceso propio, cotizaciones por empleados, inventario y exportación de datos; todo excepto Finanzas. Premium lo incluye todo, con Finanzas: ventas, beneficio y margen real, flujo de caja, rentabilidad por cliente, ProfitScore e informes financieros. Puedes ver el detalle en <a href="#comparar">Compara los planes</a>.</p></details>
           <details class="reveal"><summary>¿Cuántos usuarios incluye cada plan?</summary><p>Basic incluye 1 usuario, ideal si trabajas solo. Pro incluye hasta 5 usuarios y Premium hasta 15. Si tu equipo crece, en Premium cada usuario adicional cuesta $5 al mes.</p></details>
-          <details class="reveal"><summary>¿Cómo me pagan mis clientes?</summary><p>En Ajustes configuras tu PayPal.me, ATH Móvil y/o tu cuenta de Stripe. Cada factura genera un enlace público de pago que puedes copiar o enviar por WhatsApp. Los pagos con tarjeta se registran solos; los de PayPal y ATH Móvil los registras con un toque.</p></details>
+          <details class="reveal"><summary>¿Cómo me pagan mis clientes?</summary><p>En Ajustes configuras tu PayPal.me, ATH Móvil y/o tu cuenta de Stripe. Cada factura genera un enlace público de pago, con el detalle de la factura, que puedes copiar o enviar por WhatsApp. Los pagos con tarjeta se registran solos; los de PayPal, ATH Móvil, efectivo, cheque o transferencia los registras con un toque. Si tu cliente paga por fuera, puede avisarte desde el enlace y tú lo confirmas.</p></details>
+          <details class="reveal"><summary>¿Qué hace el asistente con IA?</summary><p>Cada mañana revisa tus cotizaciones sin respuesta y tus facturas vencidas, y prepara el mensaje de seguimiento o de cobro para cada cliente. Tú lo revisas, lo editas si quieres y lo envías desde tu correo o tu WhatsApp: el asistente nunca envía nada por su cuenta. Tus montos, teléfonos y correos no se le envían a la IA. Es un complemento que se activa en tu cuenta; <a href="#" data-contact>pregúntanos cómo activarlo</a>.</p></details>
           <details class="reveal"><summary>¿Mis empleados ven mis precios?</summary><p>No. Con Pro o Premium, cada empleado tiene su propio acceso y solo ve los trabajos que tiene asignados, sin costos, márgenes ni finanzas. Puedes permitir que algunos hagan cotizaciones sin mostrarles tus costos.</p></details>
           <details class="reveal"><summary>¿Puedo importar o exportar mis datos?</summary><p>Sí. Con Pro o Premium, desde Ajustes exportas tus cotizaciones, trabajos, facturas e inventario a CSV y un respaldo completo en JSON. Premium añade los informes financieros en PDF y CSV. También puedes cargar datos de ejemplo para explorar la plataforma antes de empezar.</p></details>
+          <details class="reveal" data-trial hidden><summary>¿Cómo empiezo?</summary><p>Toca <b>Empieza gratis</b>, crea tu cuenta con tu correo y una contraseña, y elige tu plan al entrar. Pones tu tarjeta en Stripe, pero el primer mes es gratis: el primer cobro llega al mes y después Stripe cobra solo cada mes o cada año. Desde Ajustes → Mi suscripción puedes cambiar de plan o cancelar cuando quieras.</p></details>
           <details class="reveal"><summary>¿Qué pasa si no renuevo?</summary><p>Tu licencia se renueva sola con cada pago. Si un pago falla o la licencia vence, puedes elegir un plan de nuevo para recuperar el acceso a todos tus datos.</p></details>
         </div>
       </div>
@@ -362,8 +408,8 @@
     <div class="container">
       <p class="footer__note">Las pantallas muestran BizControl con datos de ejemplo. Los precios son de referencia y pueden cambiar; IVU no incluido.</p>
       <div class="footer__cols">
-        <div><h4>Producto</h4><a href="#cotizaciones">Cotizaciones</a><a href="#proyectos">Proyectos</a><a href="#calendario">Calendario y equipo</a><a href="#finanzas">Finanzas</a><a href="#cobros">Cobros</a></div>
-        <div><h4>Comprar</h4><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#" data-contact>Hablar con ventas</a></div>
+        <div><h4>Producto</h4><a href="#cotizaciones">Cotizaciones</a><a href="#proyectos">Proyectos</a><a href="#calendario">Calendario y equipo</a><a href="#finanzas">Finanzas</a><a href="#cobros">Cobros</a><a href="#asistente">Asistente con IA</a></div>
+        <div><h4>Comprar</h4><a href="#planes" data-signup>Crear cuenta</a><a href="#planes">Planes y precios</a><a href="#comparar">Comparar</a><a href="#" data-contact>Hablar con ventas</a></div>
         <div><h4>Soporte</h4><a href="#faq">Preguntas frecuentes</a><a href="#" data-login>Entrar a BizControl</a></div>
         <div><h4>Empresa</h4><a href="#top">Acerca de BizControl</a><a href="#seguridad">Privacidad y seguridad</a></div>
       </div>
@@ -432,7 +478,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261217c"></script>
-  <script src="js/main.js?v=20261217b"></script>
+  <script src="js/config.js?v=20261217d"></script>
+  <script src="js/main.js?v=20261217d"></script>
 </body>
 </html>

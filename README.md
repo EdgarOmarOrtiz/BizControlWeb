@@ -4,7 +4,7 @@ Página de venta de **BizControl** (gestión para negocios de todo tipo), con un
 
 Sitio estático (HTML + CSS + JS), sin build.
 
-Cada vez que cambies `css/` o `js/`, sube el número `?v=` de esos archivos en `index.html` para que los navegadores descarguen la versión nueva.
+Cada vez que cambies `css/`, `js/` o el video, sube el número `?v=` de esos archivos en `index.html` para que los navegadores descarguen la versión nueva.
 
 ## Ver en local
 
@@ -20,29 +20,50 @@ python3 -m http.server 8080
   - Pro ($49.99/mes, hasta 5 usuarios): todas las funciones de la app, excepto Finanzas.
   - Premium ($99.99/mes, hasta 15 usuarios y después +$5/mes por usuario): todo, con Finanzas. Su código es `enterprise`, el mismo de la app.
   - `users` es el número de usuarios incluidos y `extraUser` el precio al mes de cada usuario adicional. El precio anual (`year`) equivale a 10 meses ("2 meses gratis").
-- La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye.
-- `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas").
-- `appUrl`: dirección de la app; activa el enlace "Entrar a BizControl".
-- `orderEndpoint`: URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, se abre un correo a `salesEmail` y la página le pide al cliente que lo envíe. El servidor no debe fiarse del precio que llega en la solicitud: tómalo del plan.
+- La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye. El asistente con IA sale como "Complemento" en los tres planes: en la app se activa por licencia (Admin → Licencias), no depende del plan.
+- `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas" y "Pregúntanos cómo activarlo" del asistente).
+- `appUrl`: dirección de la app (`https://bizcontrol-phi.vercel.app`). Activa "Entrar a BizControl" y el registro: los botones de cada plan dicen "Empieza gratis" y llevan a `<appUrl>/registro`, donde la persona crea su cuenta y elige el plan al entrar (la app no recibe el plan desde la web). Los demás "Empieza gratis" bajan a los planes. Si `appUrl` queda vacío, vuelve la solicitud de cuenta de antes ("Comprar" con su panel).
+- `trialDays`: días gratis la primera vez que una cuenta contrata (`TRIAL_DAYS` en la app, hoy 30). Muestra "Primer mes gratis" en la franja, la portada, los planes y el FAQ; con 0 se esconde.
+- `orderEndpoint`: solo sin `appUrl`. URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, se abre un correo a `salesEmail` y la página le pide al cliente que lo envíe. El servidor no debe fiarse del precio que llega en la solicitud: tómalo del plan.
 
 `index.html` tiene una Content-Security-Policy: si usas `plansUrl` u `orderEndpoint` en otro dominio, añádelo a `connect-src`.
 
-El flujo de compra sigue el de la app: el cliente pide su cuenta → tú la creas en Admin > Clientes con su licencia → le envías el enlace de pago de Stripe y cada pago renueva la licencia.
+El flujo de compra es el de la app: la persona crea su cuenta en `/registro` → elige su plan y pone su tarjeta en Stripe (primer mes gratis) → Stripe cobra solo y cada pago renueva la licencia. Las cuentas que crees tú en Admin > Clientes siguen funcionando igual.
 
 ## Capturas de pantalla
 
-`screens-src/` contiene las pantallas (Resumen, Proyectos, Calendario, Finanzas, Cotizar y Pago) armadas con `app.css`, una copia de `app/globals.css` de la app. Para regenerar `assets/screens/` después de cambiar el diseño de la app:
+Las capturas de `assets/screens/` salen de la **app real** (repo `EdgarOmarOrtiz/BizControl`) con datos de ejemplo de "Rivera Construction", no de maquetas. Hacen falta la app corriendo contra una base de **prueba** (nunca la de producción) y una cuenta de dueño con plan Premium y el asistente activado.
 
-```bash
-cp ../bizcontrol/bizcontrol-saas/app/globals.css screens-src/app.css   # si cambió
-python3 -m http.server 8765 &
-node screens-src/capture.js
-```
+1. En la base de prueba: aplica `supabase/schema.sql` de la app, crea el usuario de ejemplo y su cliente, y dale una licencia `enterprise` con `assistant = true`.
+2. Siembra los datos desde la carpeta de la app (usa su `@supabase/supabase-js`) y arregla las fechas del historial:
+   ```bash
+   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node ../BizControlWeb/screens-src/seed.js <client_id> [AAAA-MM-DD]
+   psql "<conexión a la base de prueba>" -f ../BizControlWeb/screens-src/seed-historial.sql
+   ```
+3. Arranca la app (`npm run build && npm start`), entra con la cuenta y en **Asistente** toca *Encender el asistente*.
+4. Genera las capturas (escritorio 1440×900 y teléfono 390×844, a 2×):
+   ```bash
+   APP=http://localhost:3000 EMAIL=… PASSWORD=… node screens-src/capture.js
+   ```
+   Los enlaces de pago se muestran como `https://bizcontrol.app/pay/…` (cámbialo con `SHOWN_URL`).
+
+Capturas: `resumen`, `proyectos` (tablero), `agenda`, `finanzas`, `asistente` y, en teléfono, `resumen-movil`, `cotizar-movil`, `proyectos-movil`, `pago-movil` y `asistente-movil`.
 
 ## Video anuncio
 
-`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La imagen de portada del video es `assets/video/bizcontrol-anuncio-poster.jpg`. Para cambiar el video, reemplaza el MP4 (con `-movflags +faststart` para que empiece rápido) y regenera la portada:
+`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, 30 fps, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La portada del video es `assets/video/bizcontrol-anuncio-poster.jpg` (el segundo 11.5, el tablero de Proyectos).
 
-```bash
-ffmpeg -ss 3 -i assets/video/bizcontrol-anuncio.mp4 -frames:v 1 -vf scale=1280:-1 -q:v 3 assets/video/bizcontrol-anuncio-poster.jpg
-```
+El video usa pantallas reales de la app y las anima por dentro, con las mismas animaciones del primer anuncio: pantallas que entran oscuras y se encienden, títulos que aparecen desenfocados, cambios de escena con desenfoque, materiales que entran uno a uno con el total contando, la tarjeta que se arrastra a "En proceso", el calendario filtrado por empleado, la minuta que se escribe y las fotos, el pago con "Procesando…" y "Pago recibido", el mensaje del Asistente que se escribe solo, y las cifras y barras de Finanzas que crecen.
+
+- `video-src/snapshot.js`: entra a la app (con los datos de `screens-src/seed.js`) y guarda copias estáticas de las pantallas en `video-src/screens/` (HTML + `app.css`, sin scripts). Usa las mismas variables que `screens-src/capture.js` (`APP`, `EMAIL`, `PASSWORD`).
+- `video-src/anuncio.html`: las escenas y sus tiempos (`SCENES`), alineados con la música (entrada hasta 3.5 s y cierre en 30 s). Carga las pantallas de `video-src/screens/` y las anima en `ANIM`; todo depende solo del tiempo `t`. Ábrelo con `?play` para verlo en el navegador o con `?t=12` para un momento concreto.
+- `video-src/musica.m4a`: la música del anuncio.
+- `video-src/render.js`: graba la página cuadro por cuadro y la une con la música (necesita ffmpeg), y regenera la portada:
+  ```bash
+  python3 -m http.server 8080 &
+  node video-src/render.js
+  ```
+
+Si cambia la app: corre `snapshot.js`, revisa `?t=` de cada escena (las animaciones buscan elementos por clase y texto, como `.job-card` o "Guardar minuta") y vuelve a grabar. Cambia también el `?v=` del video y la portada en `index.html`.
+
+Escenas: Tu negocio en control → Cotizar → Proyectos → Calendario → Notas y fotos → Cobros → Asistente con IA → Finanzas → cierre con "Primer mes gratis · Desde $24.99 al mes".

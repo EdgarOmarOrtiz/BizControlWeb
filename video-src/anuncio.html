@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>BizControl — anuncio (fuente del video)</title>
+<!-- Cada escena se dibuja según el tiempo t (segundos): render.js llama a window.render(t) cuadro por cuadro.
+     Las pantallas son copias de la app real (video-src/screens, ver snapshot.js) y se animan por dentro:
+     líneas que aparecen, totales que cuentan, la tarjeta que se arrastra, la nota que se escribe, el pago, etc.
+     Abre este archivo con ?t=12 para ver un momento concreto, o ?play para verlo en tiempo real. -->
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 500; src: url(../assets/fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url(../assets/fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  body { font-family: "Poppins", system-ui, sans-serif; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(1200px 700px at 50% 120%, rgba(51, 97, 255, .22), transparent 70%), #000; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, filter; }
+  .grad { background: linear-gradient(90deg, #3d6bff, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grad--ai { background: linear-gradient(90deg, #7b9bff, #b07cff 50%, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gray { color: #86868b; }
+  h1 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.04; }
+  h1 span { display: inline-block; padding-bottom: .06em; }
+  .top { position: absolute; top: 74px; left: 0; right: 0; text-align: center; }
+  .top h1 { font-size: 104px; }
+  .top p { margin-top: 16px; font-size: 34px; color: #a1a1a6; }
+  .side { position: absolute; top: 50%; width: 760px; transform: translateY(-50%); }
+  .side h1 { font-size: 100px; }
+  .side p { margin-top: 26px; font-size: 32px; line-height: 1.4; color: #a1a1a6; }
+  .side--l { left: 170px; } .side--r { left: 1010px; }
+
+  /* Computadora: la app a 1440 px, ampliada; se sale por abajo como en el primer anuncio */
+  .desk { position: absolute; left: 50%; width: 1560px; height: 975px; margin-left: -780px; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 255, 255, .08); background: #f4f7fe; }
+  .desk iframe { width: 1440px; height: 900px; border: 0; transform: scale(1.08333); transform-origin: 0 0; display: block; }
+  /* Teléfono: la app a 402 px */
+  .phone { position: absolute; width: 430px; height: 900px; border-radius: 68px; background: #0b0b0d; padding: 14px;
+    box-shadow: 0 0 0 3px #3a3a3e, 0 50px 120px rgba(0, 0, 0, .7); }
+  .phone .screen { position: relative; width: 402px; height: 872px; border-radius: 55px; overflow: hidden; background: #f4f7fe; }
+  .phone .status { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 44px; color: #111; font-size: 17px; font-weight: 600; }
+  .phone .status i { display: inline-block; width: 26px; height: 12px; border: 2px solid #111; border-radius: 4px; position: relative; }
+  .phone .status i::after { content: ""; position: absolute; inset: 1px 5px 1px 1px; background: #111; border-radius: 1px; }
+  .phone iframe { width: 402px; height: 822px; border: 0; display: block; }
+  .phone::after { content: ""; position: absolute; top: 28px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+  .phone .home { position: absolute; bottom: 8px; left: 50%; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #111; opacity: .8; }
+
+  /* Al entrar, la pantalla está apagada y se enciende (como en el primer anuncio) */
+  .dimmer { position: absolute; inset: 0; background: #1c1c22; pointer-events: none; z-index: 5; }
+  .phone .dimmer { border-radius: 55px; }
+
+  /* Cierre */
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .end__logo { display: flex; align-items: center; gap: 30px; }
+  .end__logo img { width: 128px; height: 128px; border-radius: 30px; }
+  .end__logo b { font-size: 120px; font-weight: 700; letter-spacing: -0.03em; }
+  .end__offer { margin-top: 48px; font-size: 44px; font-weight: 600; }
+  .end__price { margin-top: 14px; font-size: 30px; color: #a1a1a6; }
+  .end__foot { position: absolute; bottom: 60px; font-size: 22px; color: #6e6e73; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="scene" id="s-intro">
+    <div class="top" style="top: 370px"><h1 style="font-size: 150px"><span class="l1">Tu negocio.</span><br /><span class="l2 grad">En control.</span></h1></div>
+  </section>
+
+  <section class="scene" id="s-cotizar">
+    <div class="side side--l"><h1><span class="l1">Cotiza en</span><br /><span class="l2 grad">segundos.</span></h1><p>Horas × tarifa o precio fijo, con materiales de tu inventario y el IVU al instante.</p></div>
+    <div class="phone" style="left: 1180px; top: 90px"><div class="screen"><div class="status"><span>9:41</span><i></i></div><iframe data-src="screens/cotizar.html"></iframe><span class="home"></span></div></div>
+  </section>
+
+  <section class="scene" id="s-proyectos">
+    <div class="top"><h1><span class="l1">Cada proyecto.</span> <span class="l2 grad">Bajo control.</span></h1><p>De la cotización aceptada al trabajo completado, en 4 pasos.</p></div>
+    <div class="desk" style="top: 330px"><iframe data-src="screens/proyectos.html"></iframe></div>
+  </section>
+
+  <section class="scene" id="s-agenda">
+    <div class="top"><h1><span class="l1">Tu equipo,</span> <span class="l2 grad">organizado.</span></h1><p>Por día, semana o mes. Cada empleado ve solo sus trabajos.</p></div>
+    <div class="desk" style="top: 330px"><iframe data-src="screens/agenda.html"></iframe></div>
+  </section>
+
+  <section class="scene" id="s-notas">
+    <div class="side side--l"><h1><span class="l1">Notas y fotos.</span><br /><span class="l2 gray">Desde el sitio.</span></h1><p>Tu equipo deja minutas y fotos de cada trabajo desde el teléfono.</p></div>
+    <div class="phone" style="left: 1180px; top: 90px"><div class="screen"><div class="status"><span>9:41</span><i></i></div><iframe data-src="screens/notas.html"></iframe><span class="home"></span></div></div>
+  </section>
+
+  <section class="scene" id="s-pago">
+    <div class="phone" style="left: 310px; top: 90px"><div class="screen"><div class="status"><span>9:41</span><i></i></div><iframe data-src="screens/pago.html"></iframe><span class="home"></span></div></div>
+    <div class="side side--r"><h1><span class="l1">Cobra como</span><br /><span class="l2 grad">quieras.</span></h1><p>Tarjeta, ATH Móvil o PayPal, con un enlace por WhatsApp. Tu cliente te avisa si pagó por fuera.</p></div>
+  </section>
+
+  <section class="scene" id="s-asistente">
+    <div class="top"><h1><span class="l1">Tu asistente</span> <span class="l2 grad--ai">con IA.</span></h1><p>Deja listos tus seguimientos y cobros. Tú revisas y decides qué sale.</p></div>
+    <div class="desk" style="top: 330px"><iframe data-src="screens/asistente.html"></iframe></div>
+  </section>
+
+  <section class="scene" id="s-finanzas">
+    <div class="top"><h1><span class="l1">Tus finanzas.</span> <span class="l2 grad">Claras.</span></h1><p>Ventas, beneficio, lo que te deben y tu caja, siempre al día.</p></div>
+    <div class="desk" style="top: 330px"><iframe data-src="screens/finanzas.html"></iframe></div>
+  </section>
+
+  <section class="scene" id="s-end">
+    <div class="end">
+      <div class="end__logo"><img src="../assets/icon-512.png" alt="" /><b>BizControl</b></div>
+      <p class="end__offer"><span class="grad">Primer mes gratis</span> en todos los planes.</p>
+      <p class="end__price">Desde $24.99 al mes</p>
+      <p class="end__foot">Puerto Rico y Estados Unidos · Español | English</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Cortes alineados con la música (entrada hasta 3.5 s, golpe final en 30 s)
+  const SCENES = [
+    ['s-intro', 0, 3.5],
+    ['s-cotizar', 3.5, 8],
+    ['s-proyectos', 8, 12],
+    ['s-agenda', 12, 15],
+    ['s-notas', 15, 19],
+    ['s-pago', 19, 22.5],
+    ['s-asistente', 22.5, 26.5],
+    ['s-finanzas', 26.5, 30],
+    ['s-end', 30, 35],
+  ];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const inout = (x) => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const byText = (root, sel, re) => $$(sel, root).find((e) => re.test(e.textContent.trim()));
+  const FADE = 0.35;
+  const GREEN = '#16a34a';
+
+  // Aparece con rebote: opacidad, subida y escala
+  const pop = (el, k, extra = '') => {
+    el.style.opacity = clamp(k * 1.6);
+    el.style.transform = `translateY(${(1 - k) * 18}px) scale(${0.92 + 0.08 * back(k)}) ${extra}`;
+  };
+  const press = (el, l, t0) => { const x = clamp((l - t0) / 0.22); el.style.transform = `scale(${1 - 0.06 * Math.sin(x * Math.PI)})`; };
+  const done = (btn, text) => { btn.textContent = text; Object.assign(btn.style, { background: GREEN, borderColor: GREEN, color: '#fff' }); };
+  const undo = (btn, text) => { btn.textContent = text; btn.style.background = btn.style.borderColor = btn.style.color = ''; };
+  const scroll = (D, y) => { D.scrollingElement.scrollTop = y; };
+  const docTop = (D, el) => el.getBoundingClientRect().top + D.scrollingElement.scrollTop;
+
+  // ---------- Animaciones dentro de cada pantalla: funciones puras de l (segundos desde que empieza la escena) ----------
+  const ANIM = {};
+
+  // Cotizar: horas, materiales que entran uno a uno, total que cuenta y "Cotización guardada"
+  ANIM['s-cotizar'] = (D) => {
+    $('.picker', D).parentElement.style.display = 'none';
+    $$('details', D).forEach((d) => d.removeAttribute('open'));
+    const secs = $$('form > section', D);
+    const hours = $('.grid3 input', secs[1]);
+    const labor = byText(D, 'small', /^Mano de obra:/);
+    const matTot = byText(D, 'small', /^Total materiales/);
+    const mats = $$('.mat', D).map((el) => ({ el, v: +$('.mat-total', el).textContent.replace(/[$,]/g, '') }));
+    const tot = $('.totals', D), [totS, totM] = $$('small', tot), totB = $('b', tot), btn = $('button', tot);
+    const calc = byText(D, 'small', /^Calculado:/);
+    totM.style.visibility = 'hidden';
+    scroll(D, 0);
+    const y0 = docTop(D, secs[1]) - 70;
+    const y1 = docTop(D, mats[mats.length - 1].el) + 130 - (822 - 250);
+    return (l) => {
+      hours.value = l < 0.35 ? '' : l < 0.5 ? '3' : '32';
+      const lab = 2240 * ease((l - 0.5) / 0.45);
+      let m = 0;
+      mats.forEach(({ el, v }, i) => { const k = ease((l - 1.2 - 0.55 * i) / 0.45); pop(el, k); m += v * k; });
+      const sub = lab + m, iv = sub * 0.115;
+      labor.textContent = 'Mano de obra: ' + money(lab);
+      matTot.textContent = 'Total materiales: ' + money(m);
+      if (calc) calc.textContent = `Calculado: ${money(sub)} (partidas ${money(m)} + mano de obra ${money(lab)})`;
+      totB.textContent = 'Total ' + money(sub + iv);
+      totS.textContent = `Subtotal ${money(sub)} · Descuento $0.00 · IVU ${money(iv)}`;
+      scroll(D, y0 + (y1 - y0) * inout((l - 1.0) / 1.9));
+      if (l < 3.4) { undo(btn, 'Guardar cotización'); press(btn, l, 3.2); }
+      else { done(btn, '✓ Cotización guardada'); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 3.4) / 0.3)})`; }
+    };
+  };
+
+  // Proyectos: las tarjetas aparecen por columna y una se arrastra de "Programados" a "En proceso"
+  ANIM['s-proyectos'] = (D) => {
+    const cols = $$('section.col', D);
+    const cards = cols.map((c) => $$('.job-card', c));
+    const card = cards[1][0], from = cols[1], to = cols[2];
+    const r0 = card.getBoundingClientRect(), rt = cards[2][0].getBoundingClientRect();
+    const dx = rt.left - r0.left, dy = rt.top - r0.top, h = r0.height + 10;
+    const cnt = (c) => $('.count', c);
+    const n1 = +cnt(from).textContent, n2 = +cnt(to).textContent;
+    const btn = $('form button', card), btnText = btn && btn.textContent;
+    card.style.position = 'relative';
+    const T = 2.6; // momento en que se suelta
+    return (l) => {
+      scroll(D, 0);
+      const dropped = l >= T;
+      if (dropped && card.parentElement !== to) to.insertBefore(card, $('.job-card', to));
+      if (!dropped && card.parentElement !== from) from.insertBefore(card, $('.job-card', from));
+      cnt(from).textContent = dropped ? n1 - 1 : n1;
+      cnt(to).textContent = dropped ? n2 + 1 : n2;
+      if (btn) btn.textContent = dropped ? 'Completar' : btnText;
+      cards.forEach((list, c) => list.forEach((el, r) => {
+        if (el === card) return;
+        let y = 0;
+        if (c === 2 && !dropped) y = h * inout((l - 2.15) / 0.45);           // hacen espacio
+        if (c === 1 && r > 0 && dropped) y = h * (1 - ease((l - T) / 0.35)); // suben a llenar el hueco
+        pop(el, ease((l - 0.25 - c * 0.13 - r * 0.08) / 0.45), `translateY(${y}px)`);
+      }));
+      const k = ease((l - 0.38) / 0.45);
+      const lift = ease((l - 1.55) / 0.2) * (1 - ease((l - T) / 0.3));
+      const mv = inout((l - 1.75) / 0.85);
+      card.style.zIndex = lift > 0 ? 20 : '';
+      card.style.boxShadow = lift > 0.01 ? `0 ${24 * lift}px ${50 * lift}px rgba(16,35,56,${0.3 * lift})` : '';
+      card.style.opacity = clamp(k * 1.6);
+      card.style.transform = dropped
+        ? `translateY(${-10 * lift}px) rotate(${2.5 * lift}deg) scale(${1 + 0.04 * lift})`
+        : `translate(${dx * mv}px, ${dy * mv - 10 * lift}px) rotate(${2.5 * lift}deg) scale(${(0.92 + 0.08 * back(k)) * (1 + 0.04 * lift)})`;
+    };
+  };
+
+  // Calendario: los trabajos aparecen día por día y luego se filtra a un empleado
+  ANIM['s-agenda'] = (D) => {
+    const evs = $$('a.ev', D);
+    const jose = evs.map((e) => /^(Familia Ortiz|Condominio Vista Mar) ·/.test(e.title));
+    const sel = $('select[name=emp]', D);
+    const y = docTop(D, $('.cal-bar', D)) - 110;
+    const jv = [...sel.options].find((o) => o.textContent === 'José Medina').value;
+    const n = byText(D, 'small', /en este periodo/), nText = n.textContent;
+    return (l) => {
+      scroll(D, y);
+      const f = ease((l - 1.75) / 0.4);
+      evs.forEach((e, i) => {
+        const k = ease((l - 0.2 - i * 0.028) / 0.4);
+        pop(e, k, jose[i] ? `scale(${1 + 0.06 * Math.sin(clamp((l - 1.85) / 0.4) * Math.PI)})` : '');
+        if (!jose[i]) e.style.opacity = clamp(k * 1.6) * (1 - 0.85 * f);
+      });
+      sel.value = l < 1.6 ? '' : jv;
+      const ring = Math.sin(clamp((l - 1.4) / 0.6) * Math.PI);
+      sel.style.boxShadow = ring > 0.01 ? `0 0 0 ${4 * ring}px rgba(51,97,255,.5)` : '';
+      n.textContent = l < 1.75 ? nText : '3 en este periodo';
+    };
+  };
+
+  // Fotos ilustradas para la pestaña Fotos (la base de prueba no tiene fotos reales)
+  const PHOTOS = [
+    `<rect width="300" height="300" fill="#e9e1d4"/><rect y="200" width="300" height="100" fill="#b58a5c"/><rect x="20" y="40" width="120" height="110" rx="6" fill="#fff" stroke="#c9bba6" stroke-width="4"/><rect x="160" y="40" width="120" height="110" rx="6" fill="#fff" stroke="#c9bba6" stroke-width="4"/><rect x="10" y="160" width="280" height="22" fill="#6b4f36"/><rect x="20" y="182" width="260" height="70" fill="#f6f1e8" stroke="#c9bba6" stroke-width="4"/><circle cx="80" cy="95" r="5" fill="#8a7a66"/><circle cx="220" cy="95" r="5" fill="#8a7a66"/>`,
+    `<rect width="300" height="300" fill="#dfe7ee"/><g fill="#f7f9fb" stroke="#b9c6d2" stroke-width="3">${[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${c * 60}" y="${r * 60}" width="60" height="60"/>`).join('')).join('')}</g><rect x="60" y="150" width="180" height="90" rx="40" fill="#fff" stroke="#9fb0c0" stroke-width="5"/><rect x="140" y="110" width="20" height="45" rx="6" fill="#9aa7b4"/><rect x="120" y="105" width="60" height="12" rx="6" fill="#9aa7b4"/>`,
+    `<rect width="300" height="300" fill="#cfd8dc"/><rect width="300" height="190" fill="#f1ece4"/><rect x="40" y="60" width="90" height="130" fill="#8d6e63"/><rect x="150" y="60" width="110" height="130" fill="#a1887f"/><rect y="190" width="300" height="110" fill="#8a9ba5"/><g stroke="#76878f" stroke-width="3">${[1, 2, 3, 4, 5, 6].map((i) => `<line x1="${i * 60}" y1="190" x2="${i * 60 - 40}" y2="300"/>`).join('')}</g>`,
+    `<rect width="300" height="300" fill="#efe9df"/><rect x="30" y="70" width="240" height="20" fill="#5d4037"/><rect x="40" y="90" width="220" height="150" fill="#fff" stroke="#c8b9a5" stroke-width="4"/><line x1="150" y1="90" x2="150" y2="240" stroke="#c8b9a5" stroke-width="4"/><circle cx="138" cy="165" r="6" fill="#8a7a66"/><circle cx="162" cy="165" r="6" fill="#8a7a66"/><rect y="240" width="300" height="60" fill="#c49a6c"/>`,
+  ].map((s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">${s}</svg>`));
+
+  // Notas: se escribe una minuta, se guarda y luego aparecen las fotos del trabajo
+  ANIM['s-notas'] = (D) => {
+    const TEXT = 'Instalamos los gabinetes y el tope. Mañana: fregadero y grifería. El cliente aprobó el color.';
+    const ta = $('textarea', D), btn = byText(D, 'button', /^Guardar minuta/);
+    const list = $('.list', D), old = $('.row-card', list);
+    const nw = old.cloneNode(true);
+    $('.note', nw).textContent = TEXT;
+    $('.between small', nw).textContent = 'José Medina · 12/17/2026, 3:40 p. m.';
+    list.insertBefore(nw, old);
+    const chips = $$('.chips a', D), chMin = chips[1], chFot = chips[2];
+    const minutas = chips[0].parentElement.nextElementSibling;
+    const fotos = D.createElement('div');
+    fotos.className = 'stack';
+    fotos.innerHTML = `<div class="card stack"><b>Agregar fotos</b><button type="button" class="ghost block">Tomar o elegir fotos</button></div><div class="photos">${PHOTOS.map((src, i) => `<figure class="photo"><img src="${src}" alt=""><figcaption><small>José Medina · 3:4${2 + i} p. m.</small></figcaption></figure>`).join('')}</div>`;
+    minutas.after(fotos);
+    const figs = $$('.photo', fotos);
+    minutas.style.display = 'none';
+    scroll(D, 0);
+    const yP = Math.max(0, docTop(D, $('.photos', fotos)) - 330);
+    minutas.style.display = '';
+    return (l) => {
+      scroll(D, yP * inout((l - 2.75) / 0.6));
+      const n = Math.round(TEXT.length * clamp((l - 0.3) / 1.4));
+      ta.value = l < 2.0 ? TEXT.slice(0, n) : '';
+      press(btn, l, 1.8);
+      nw.style.display = l < 2.0 ? 'none' : '';
+      pop(nw, ease((l - 2.0) / 0.4));
+      chMin.textContent = l < 2.0 ? 'Minutas (1)' : 'Minutas (2)';
+      const f = l >= 2.65;
+      chMin.classList.toggle('on', !f); chFot.classList.toggle('on', f);
+      chFot.textContent = l >= 2.9 ? 'Fotos (4)' : 'Fotos';
+      minutas.style.display = f ? 'none' : '';
+      fotos.style.display = f ? '' : 'none';
+      fotos.style.opacity = ease((l - 2.65) / 0.25);
+      figs.forEach((g, i) => pop(g, ease((l - 2.8 - i * 0.18) / 0.4)));
+    };
+  };
+
+  // Cobro: el cliente paga con tarjeta, "Procesando…" y "Pago recibido"
+  ANIM['s-pago'] = (D) => {
+    const btn = byText(D, 'button', /^Pagar con tarjeta/);
+    const big = $('.big', D), sm = big.nextElementSibling, smText = sm.textContent;
+    const pill = $('.pill', D), pillCls = pill.className;
+    const bal = byText(D, '.between', /^Balance/), balV = bal && bal.lastElementChild, balText = balV && balV.textContent;
+    scroll(D, 0);
+    const yb = docTop(D, btn) - 822 + 300;
+    return (l) => {
+      scroll(D, yb * inout((l - 0.4) / 0.8) * (1 - inout((l - 2.45) / 0.5)));
+      press(btn, l, 1.35);
+      if (l < 1.5) undo(btn, 'Pagar con tarjeta');
+      else if (l < 2.25) btn.innerHTML = `<span style="display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-3px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;transform:rotate(${l * 900}deg)"></span>Procesando…`;
+      else { done(btn, '✓ Pago recibido'); btn.style.transform = `scale(${0.95 + 0.05 * back((l - 2.25) / 0.3)})`; }
+      const paid = l >= 2.25;
+      big.style.color = paid ? GREEN : '';
+      big.style.transform = `scale(${1 + 0.08 * Math.sin(clamp((l - 2.75) / 0.4) * Math.PI)})`;
+      sm.textContent = paid ? 'Pagada hoy · ¡Gracias!' : smText;
+      pill.textContent = paid ? 'Pagada' : 'Pendiente';
+      pill.className = paid ? 'pill p-done' : pillCls;
+      if (balV) balV.textContent = paid ? '$0.00' : balText;
+    };
+  };
+
+  // Asistente: las tarjetas entran, el mensaje se escribe solo y tú lo envías o confirmas
+  ANIM['s-asistente'] = (D) => {
+    scroll(D, 0);
+    const cards = $$('.row-card', D).slice(0, 4);
+    const msg = $('.note', cards[1]), full = msg.textContent;
+    msg.style.minHeight = msg.offsetHeight + 'px';
+    const send = byText(cards[1], 'button', /^Enviar por correo/);
+    const conf = byText(cards[0], 'button', /^Confirmar y registrar/);
+    const count = $('.tabs .count', D), cText = +count.textContent;
+    const y = docTop(D, $('section h2', D)) - 95;
+    return (l) => {
+      scroll(D, y * inout((l - 0.1) / 0.8));
+      cards.forEach((c, i) => pop(c, ease((l - 0.2 - i * 0.15) / 0.45)));
+      const n = Math.round(full.length * clamp((l - 0.7) / 1.6));
+      msg.textContent = full.slice(0, n) + (n < full.length && l > 0.7 ? '▍' : '');
+      if (l < 2.7) { undo(send, 'Enviar por correo'); press(send, l, 2.5); } else done(send, '✓ Enviado');
+      if (l < 3.15) { undo(conf, 'Confirmar y registrar'); press(conf, l, 2.95); } else done(conf, '✓ Pago registrado');
+      count.textContent = l < 2.7 ? cText : l < 3.15 ? cText - 1 : cText - 2;
+    };
+  };
+
+  // Finanzas: las cifras cuentan y las barras crecen
+  ANIM['s-finanzas'] = (D) => {
+    $$('.fin-filter, a.attn', D).forEach((e) => (e.style.display = 'none'));
+    scroll(D, 0);
+    const y = Math.max(0, docTop(D, $('.fin-tabs', D)) - 95);
+    const nums = $$('.stat strong', D).slice(0, 4).map((el) => ({ el, v: +el.textContent.replace(/[$,]/g, '') }));
+    const bars = $$('section.card svg rect[fill]', D).filter((r) => +r.getAttribute('width') > 8)
+      .map((r) => ({ r, y: +r.getAttribute('y'), h: +r.getAttribute('height') }));
+    return (l) => {
+      scroll(D, y);
+      nums.forEach(({ el, v }, i) => { el.textContent = money(v * ease((l - 0.2 - i * 0.12) / 1.1)); });
+      bars.forEach(({ r, y, h }, i) => { const k = ease((l - 0.6 - Math.floor(i / 2) * 0.09) / 0.6); r.setAttribute('height', h * k); r.setAttribute('y', y + h * (1 - k)); });
+    };
+  };
+
+  // ---------- Carga ----------
+  const anims = {};
+  window.ready = Promise.all($$('iframe[data-src]').map((f) => new Promise((res) => {
+    f.addEventListener('load', async () => {
+      const D = f.contentDocument;
+      const st = D.createElement('style');
+      st.textContent = '*{transition:none!important;animation:none!important;caret-color:transparent} html{scroll-behavior:auto!important;scrollbar-width:none} ::-webkit-scrollbar{display:none}';
+      D.head.appendChild(st);
+      await D.fonts.ready;
+      const sc = f.closest('.scene');
+      const status = sc.querySelector('.status');
+      if (status) status.parentElement.style.background = getComputedStyle(D.body).backgroundColor;
+      anims[sc.id] = ANIM[sc.id](D);
+      await Promise.all($$('img', D).map((i) => i.decode().catch(() => {})));
+      res();
+    }, { once: true });
+    f.src = f.dataset.src;
+  }))).then(() => document.fonts.ready).then(() => Promise.all($$('img').map((i) => i.decode().catch(() => {}))));
+
+  const blurIn = (node, k, dy = 24) => {
+    node.style.opacity = k;
+    node.style.filter = k < 0.999 ? `blur(${(1 - k) * 18}px)` : '';
+    node.style.transform = `translateY(${(1 - k) * dy}px)`;
+  };
+
+  window.render = (t) => {
+    for (const [id, a, b] of SCENES) {
+      const el = document.getElementById(id), local = t - a, dur = b - a;
+      const last = id === 's-end', first = id === 's-intro';
+      const vis = t >= a - 0.001 && t < b + (last ? 1 : FADE);
+      if (!vis) { el.style.opacity = 0; el.style.visibility = 'hidden'; continue; }
+      el.style.visibility = '';
+      // Cambio de escena: fundido con desenfoque
+      const fin = first || last ? 1 : ease(local / FADE);
+      const fout = last ? 1 - clamp((t - 34.3) / 0.7) : 1 - clamp((t - b) / FADE);
+      el.style.opacity = Math.min(fin, fout);
+      const blur = (1 - fin) * 14 + (1 - fout) * 18;
+      el.style.filter = blur > 0.05 ? `blur(${blur}px)` : '';
+      const p = clamp(local / dur);
+
+      // Títulos: aparecen desenfocados y se aclaran, primero una línea y luego la otra
+      const l1 = $('.l1', el), l2 = $('.l2', el), sub = $('.top p, .side p', el);
+      if (l1) {
+        const d = first ? [0.2, 1.4] : [0.1, 0.45];
+        blurIn(l1, ease((local - d[0]) / 0.8));
+        blurIn(l2, ease((local - d[1]) / 0.8));
+        if (sub) blurIn(sub, ease((local - 0.75) / 0.7), 14);
+      }
+      if (first) el.style.transform = `scale(${1 + 0.035 * t / 3.5})`;
+
+      // Pantallas: entran desde abajo y siguen subiendo despacio
+      const desk = $('.desk', el), phone = $('.phone', el);
+      if (desk) { const k = ease((local - 0.1) / 0.8); desk.style.transform = `translateY(${(1 - k) * 260 - p * 50}px) scale(${0.96 + 0.04 * k})`; }
+      if (phone) { const k = ease((local - 0.05) / 0.8); phone.style.transform = `translateY(${(1 - k) * 220 - p * 20}px) rotate(${(1 - k) * 3}deg)`; }
+      const screen = desk || (phone && $('.screen', phone));
+      if (screen) {
+        let dm = $('.dimmer', screen);
+        if (!dm) { dm = document.createElement('div'); dm.className = 'dimmer'; screen.appendChild(dm); }
+        dm.style.opacity = 0.75 * (1 - ease((local - 0.35) / 0.6));
+      }
+      if (anims[id]) anims[id](local);
+
+      if (last) {
+        const k = ease(local / 0.9);
+        const logo = $('.end__logo', el);
+        logo.style.transform = `scale(${0.9 + 0.1 * k})`;
+        logo.style.opacity = k; logo.style.filter = k < 0.999 ? `blur(${(1 - k) * 18}px)` : '';
+        blurIn($('.end__offer', el), ease((local - 0.5) / 0.7), 14);
+        blurIn($('.end__price', el), ease((local - 0.9) / 0.7), 14);
+        blurIn($('.end__foot', el), ease((local - 1.3) / 0.7), 14);
+      }
+    }
+  };
+
+  const q = new URLSearchParams(location.search);
+  window.ready.then(() => {
+    if (q.has('play')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % 35); requestAnimationFrame(loop); }; loop(); }
+    else render(+(q.get('t') || 0));
+  });
+</script>
+</body>
+</html>

@@ -244,7 +244,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .step h3 { font-size: clamp(28px, 3.5vw, 40px); font-weight: 700; line-height: 1.1; }
 .step p { margin-top: 16px; font-size: 19px; color: var(--gray-2); line-height: 1.42; }
 
-.icon-row { list-style: none; padding: 0; margin: 72px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+.icon-row { list-style: none; padding: 0; margin: 72px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; text-align: center; }
 .icon-row span { display: block; font-size: 40px; margin-bottom: 12px; color: var(--blue); }
 .icon-row b { display: block; font-size: 19px; }
 .icon-row small { display: block; color: var(--gray-3); font-size: 15px; margin-top: 4px; }
@@ -557,3 +557,26 @@ body.no-scroll { overflow: hidden; }
   .video-frame { width: calc(100% - 32px); border-radius: 12px; }
   .video-frame__play { width: 44px; bottom: 7%; }
 }
+
+/* ---------- Asistente con IA ---------- */
+#asistente .lead { max-width: 820px; }
+#asistente .split { margin-top: 72px; }
+.feature-list--dark li { border-left-color: var(--purple); }
+.feature-list--dark b { color: #f5f5f7; }
+.feature-list--dark span { color: var(--gray-2); }
+.fineprint--dark { margin-top: 56px; font-size: 15px; text-align: center; }
+.fineprint--dark a { color: var(--blue-link); }
+
+/* Medios que se anotan a mano: fila completa */
+.pay-methods__wide { grid-column: 1 / -1; flex-wrap: wrap; }
+.pay-methods__wide small { flex-basis: 100%; margin-left: 52px; margin-top: -8px; color: var(--gray-3); font-size: 14px; }
+.pm--cash { background: #0a9f5a; font-size: 18px; }
+@media (max-width: 1068px) { .icon-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 734px) { .icon-row { grid-template-columns: 1fr; } }
+
+/* Oferta del mes gratis sobre los planes */
+.plans-trial { max-width: 640px; margin: 20px auto 0; font-size: 19px; color: var(--gray-3); }
+.plans-trial b { color: var(--green); }
+
+/* El atributo hidden siempre esconde (algunos botones tienen display propio) */
+[hidden] { display: none !important; }
