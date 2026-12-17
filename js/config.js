@@ -16,7 +16,11 @@ window.BIZ_CONFIG = {
   // una función serverless o una ruta /api/leads de la app.
   orderEndpoint: "",
 
-  // Planes: mismos códigos que la tabla `plans` de la app (Admin > Planes); Premium usa el código "enterprise".
+  // De aquí salen los planes que muestra la web: descripción, funciones y precios se editan en la app (Admin > Planes).
+  // Si la app no responde (o esto queda vacío), se usan los planes de abajo como respaldo.
+  plansUrl: "https://bizcontrol-phi.vercel.app/api/planes",
+
+  // Planes de respaldo (los de verdad vienen de plansUrl): mismos códigos que la tabla `plans` de la app (Admin > Planes); Premium usa el código "enterprise".
   // Basic: cotizaciones, trabajos y facturas. Pro: todo menos Finanzas. Premium: todo, con Finanzas.
   // `users`: usuarios incluidos. `extraUser`: precio al mes de cada usuario por encima de `users` (sin él, no se pueden añadir).
   // `includes` muestra "Todo lo de <plan>, más:" antes de la lista de funciones (cada una con ✓).
