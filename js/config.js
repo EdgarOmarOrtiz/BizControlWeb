@@ -14,6 +14,7 @@ window.BIZ_CONFIG = {
 
   // Opcional: URL que recibe la solicitud en JSON (POST). Ej. un formulario de Formspree,
   // una función serverless o una ruta /api/leads de la app.
+  // Si su dominio no es el de plansUrl, añádelo a connect-src en la Content-Security-Policy de index.html.
   orderEndpoint: "",
 
   // De aquí salen los planes que muestra la web: descripción, funciones y precios se editan en la app (Admin > Planes).
