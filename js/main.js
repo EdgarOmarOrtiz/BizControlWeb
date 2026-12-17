@@ -38,6 +38,11 @@
     { f: "Facturas con enlace de pago", from: "basic" },
     { f: "ATH Móvil, PayPal y tarjeta (Stripe)", from: "basic" },
     { f: "Envío del enlace por WhatsApp", from: "basic" },
+    { f: "Efectivo, cheque y transferencia", from: "basic" },
+    { f: "Aviso del cliente: «ya pagué»", from: "basic" },
+    { f: "Historial de pagos con fecha y hora", from: "basic" },
+    { group: "Asistente con IA" },
+    { f: "Seguimiento de cotizaciones y recordatorios de cobro", v: () => PLANS.map(() => "Complemento") },
     { group: "Finanzas" },
     { f: "Ventas, beneficio y margen real", from: "enterprise" },
     { f: "Flujo de caja y cuentas por cobrar", from: "enterprise" },
@@ -47,6 +52,7 @@
     { group: "General" },
     { f: "Exportación de datos", from: "pro" },
     { f: "Español e inglés", from: "basic" },
+    { f: "Modo oscuro", from: "basic" },
     { f: "App web: funciona en cualquier navegador", from: "basic" },
   ];
   const tierOf = (code) => Math.max(0, PLANS.findIndex((p) => p.code === code));

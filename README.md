@@ -20,8 +20,8 @@ python3 -m http.server 8080
   - Pro ($49.99/mes, hasta 5 usuarios): todas las funciones de la app, excepto Finanzas.
   - Premium ($99.99/mes, hasta 15 usuarios y después +$5/mes por usuario): todo, con Finanzas. Su código es `enterprise`, el mismo de la app.
   - `users` es el número de usuarios incluidos y `extraUser` el precio al mes de cada usuario adicional. El precio anual (`year`) equivale a 10 meses ("2 meses gratis").
-- La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye.
-- `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas").
+- La tabla "Compara los planes" está en `js/main.js` (`COMPARE`): cada función indica en `from` el plan más bajo que la incluye. El asistente con IA sale como "Complemento" en los tres planes: en la app se activa por licencia (Admin → Licencias), no depende del plan.
+- `salesWhatsapp` / `salesEmail`: contacto de ventas ("Hablar con ventas" y "Pregúntanos cómo activarlo" del asistente).
 - `appUrl`: dirección de la app; activa el enlace "Entrar a BizControl".
 - `orderEndpoint`: URL opcional que recibe en JSON (POST) la solicitud de cuenta. Si está vacío, la solicitud se envía por correo a `salesEmail`.
 
@@ -29,13 +29,22 @@ El flujo de compra sigue el de la app: el cliente pide su cuenta → tú la crea
 
 ## Capturas de pantalla
 
-`screens-src/` contiene las pantallas (Resumen, Proyectos, Calendario, Finanzas, Cotizar y Pago) armadas con `app.css`, una copia de `app/globals.css` de la app. Para regenerar `assets/screens/` después de cambiar el diseño de la app:
+Las capturas de `assets/screens/` salen de la **app real** (repo `EdgarOmarOrtiz/BizControl`) con datos de ejemplo de "Rivera Construction", no de maquetas. Hacen falta la app corriendo contra una base de **prueba** (nunca la de producción) y una cuenta de dueño con plan Premium y el asistente activado.
 
-```bash
-cp ../bizcontrol/bizcontrol-saas/app/globals.css screens-src/app.css   # si cambió
-python3 -m http.server 8765 &
-node screens-src/capture.js
-```
+1. En la base de prueba: aplica `supabase/schema.sql` de la app, crea el usuario de ejemplo y su cliente, y dale una licencia `enterprise` con `assistant = true`.
+2. Siembra los datos desde la carpeta de la app (usa su `@supabase/supabase-js`) y arregla las fechas del historial:
+   ```bash
+   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node ../BizControlWeb/screens-src/seed.js <client_id> [AAAA-MM-DD]
+   psql "<conexión a la base de prueba>" -f ../BizControlWeb/screens-src/seed-historial.sql
+   ```
+3. Arranca la app (`npm run build && npm start`), entra con la cuenta y en **Asistente** toca *Encender el asistente*.
+4. Genera las capturas (escritorio 1440×900 y teléfono 390×844, a 2×):
+   ```bash
+   APP=http://localhost:3000 EMAIL=… PASSWORD=… node screens-src/capture.js
+   ```
+   Los enlaces de pago se muestran como `https://bizcontrol.app/pay/…` (cámbialo con `SHOWN_URL`).
+
+Capturas: `resumen`, `proyectos` (tablero), `agenda`, `finanzas`, `asistente` y, en teléfono, `resumen-movil`, `cotizar-movil`, `proyectos-movil`, `pago-movil` y `asistente-movil`.
 
 ## Video anuncio
 
