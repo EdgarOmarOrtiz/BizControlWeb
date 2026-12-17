@@ -46,6 +46,10 @@
   .phone::after { content: ""; position: absolute; top: 28px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
   .phone .home { position: absolute; bottom: 8px; left: 50%; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #111; opacity: .8; }
 
+  /* Al entrar, la pantalla está apagada y se enciende (como en el primer anuncio) */
+  .dimmer { position: absolute; inset: 0; background: #1c1c22; pointer-events: none; z-index: 5; }
+  .phone .dimmer { border-radius: 55px; }
+
   /* Cierre */
   .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .end__logo { display: flex; align-items: center; gap: 30px; }
@@ -400,6 +404,12 @@
       const desk = $('.desk', el), phone = $('.phone', el);
       if (desk) { const k = ease((local - 0.1) / 0.8); desk.style.transform = `translateY(${(1 - k) * 260 - p * 50}px) scale(${0.96 + 0.04 * k})`; }
       if (phone) { const k = ease((local - 0.05) / 0.8); phone.style.transform = `translateY(${(1 - k) * 220 - p * 20}px) rotate(${(1 - k) * 3}deg)`; }
+      const screen = desk || (phone && $('.screen', phone));
+      if (screen) {
+        let dm = $('.dimmer', screen);
+        if (!dm) { dm = document.createElement('div'); dm.className = 'dimmer'; screen.appendChild(dm); }
+        dm.style.opacity = 0.75 * (1 - ease((local - 0.35) / 0.6));
+      }
       if (anims[id]) anims[id](local);
 
       if (last) {
