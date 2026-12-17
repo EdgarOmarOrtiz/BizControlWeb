@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>BizControl — anuncio (fuente del video)</title>
+<!-- Cada escena se dibuja según el tiempo t (segundos): render.js llama a window.render(t) cuadro por cuadro.
+     Abre este archivo con ?t=12 para ver un momento concreto, o ?play para verlo en tiempo real. -->
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 500; src: url(../assets/fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url(../assets/fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  body { font-family: "Poppins", system-ui, sans-serif; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(1200px 700px at 50% 120%, rgba(51, 97, 255, .22), transparent 70%), #000; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .grad { background: linear-gradient(90deg, #3d6bff, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grad--ai { background: linear-gradient(90deg, #7b9bff, #b07cff 50%, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dim { color: #86868b; }
+  h1 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
+  .top { position: absolute; top: 74px; left: 0; right: 0; text-align: center; }
+  .top h1 { font-size: 104px; }
+  .top p { margin-top: 18px; font-size: 34px; color: #a1a1a6; }
+  .side { position: absolute; top: 50%; width: 760px; transform: translateY(-50%); }
+  .side h1 { font-size: 96px; }
+  .side p { margin-top: 26px; font-size: 32px; line-height: 1.4; color: #a1a1a6; }
+  .side--l { left: 170px; } .side--r { left: 1010px; }
+  .tag { display: inline-block; margin-bottom: 26px; padding: 8px 22px; border-radius: 999px; font-size: 24px; font-weight: 600; background: rgba(155, 130, 255, .16); color: #c4b5ff; }
+
+  /* Pantalla de computadora: se sale por abajo, como en el anuncio original */
+  .desk { position: absolute; left: 50%; width: 1560px; margin-left: -780px; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, .6), 0 0 0 2px rgba(255, 255, 255, .08); background: #f4f7fe; }
+  .desk img { display: block; width: 100%; }
+  /* Teléfono */
+  .phone { position: absolute; width: 430px; height: 900px; border-radius: 68px; background: #0b0b0d; padding: 14px;
+    box-shadow: 0 0 0 3px #3a3a3e, 0 50px 120px rgba(0, 0, 0, .7); }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 55px; }
+  .phone::after { content: ""; position: absolute; top: 30px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+
+  /* Cierre */
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .end__logo { display: flex; align-items: center; gap: 30px; }
+  .end__logo img { width: 128px; height: 128px; border-radius: 30px; }
+  .end__logo b { font-size: 120px; font-weight: 700; letter-spacing: -0.03em; }
+  .end__offer { margin-top: 48px; font-size: 44px; font-weight: 600; }
+  .end__price { margin-top: 14px; font-size: 30px; color: #a1a1a6; }
+  .end__foot { position: absolute; bottom: 60px; font-size: 22px; color: #6e6e73; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 0 · Entrada -->
+  <section class="scene" id="s-intro">
+    <div class="top" style="top: 380px"><h1 style="font-size: 150px"><span id="introA">Tu negocio.</span><br /><span id="introB" class="grad">En control.</span></h1></div>
+  </section>
+
+  <!-- 1 · Resumen -->
+  <section class="scene" id="s-resumen">
+    <div class="top"><h1>Empieza el día <span class="grad">sabiendo qué hacer.</span></h1><p>Lo que hay que atender, el dinero por cobrar y la semana de tu equipo.</p></div>
+    <div class="desk" style="top: 330px"><img src="../assets/screens/resumen.png" alt="" /></div>
+  </section>
+
+  <!-- 2 · Cotizar -->
+  <section class="scene" id="s-cotizar">
+    <div class="side side--l"><h1>Cotiza en<br /><span class="grad">segundos.</span></h1><p>Horas × tarifa o precio fijo, con materiales de tu inventario y el IVU al instante.</p></div>
+    <div class="phone" style="left: 1180px; top: 90px"><img src="../assets/screens/cotizar-movil.png" alt="" /></div>
+  </section>
+
+  <!-- 3 · Proyectos -->
+  <section class="scene" id="s-proyectos">
+    <div class="top"><h1>Cada proyecto. <span class="grad">Bajo control.</span></h1><p>De la cotización aceptada al trabajo completado, en 4 pasos.</p></div>
+    <div class="desk" style="top: 330px"><img src="../assets/screens/proyectos.png" alt="" /></div>
+  </section>
+
+  <!-- 4 · Calendario -->
+  <section class="scene" id="s-agenda">
+    <div class="top"><h1>Tu equipo, <span class="grad">organizado.</span></h1><p>Por día, semana o mes. Cada empleado ve solo sus trabajos.</p></div>
+    <div class="desk" style="top: 330px"><img src="../assets/screens/agenda.png" alt="" /></div>
+  </section>
+
+  <!-- 5 · Cobros -->
+  <section class="scene" id="s-pago">
+    <div class="phone" style="left: 310px; top: 90px"><img src="../assets/screens/pago-movil.png" alt="" /></div>
+    <div class="side side--r"><h1>Cobra como<br /><span class="grad">quieras.</span></h1><p>Tarjeta, ATH Móvil o PayPal, con un enlace por WhatsApp. Tu cliente te avisa si pagó por fuera.</p></div>
+  </section>
+
+  <!-- 6 · Asistente (computadora) -->
+  <section class="scene" id="s-asistente">
+    <div class="top"><h1>Tu asistente <span class="grad--ai">con IA.</span></h1><p>Cada mañana deja listos tus seguimientos y tus cobros.</p></div>
+    <div class="desk" style="top: 330px"><img src="../assets/screens/asistente.png" alt="" /></div>
+  </section>
+
+  <!-- 7 · Asistente (teléfono) -->
+  <section class="scene" id="s-asistente2">
+    <div class="side side--l"><span class="tag">Asistente con IA</span><h1>Tú decides<br /><span class="grad--ai">qué sale.</span></h1><p>Lo lees, lo cambias si quieres y lo envías por correo o WhatsApp. Nunca envía nada por su cuenta.</p></div>
+    <div class="phone" style="left: 1180px; top: 90px"><img src="../assets/screens/asistente-movil.png" alt="" /></div>
+  </section>
+
+  <!-- 8 · Finanzas -->
+  <section class="scene" id="s-finanzas">
+    <div class="top"><h1>Tus finanzas. <span class="grad">Claras.</span></h1><p>Ventas, beneficio, lo que te deben y tu caja, siempre al día.</p></div>
+    <div class="desk" style="top: 330px"><img src="../assets/screens/finanzas.png" alt="" /></div>
+  </section>
+
+  <!-- 9 · Cierre -->
+  <section class="scene" id="s-end">
+    <div class="end">
+      <div class="end__logo"><img src="../assets/icon-512.png" alt="" /><b>BizControl</b></div>
+      <p class="end__offer"><span class="grad">Primer mes gratis</span> en todos los planes.</p>
+      <p class="end__price">Desde $24.99 al mes</p>
+      <p class="end__foot">Puerto Rico y Estados Unidos · Español | English</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Cortes alineados con la música (entrada hasta 3.5 s, frases cada 4 s, golpe final en 30 s)
+  const SCENES = [
+    ['s-intro', 0, 3.5],
+    ['s-resumen', 3.5, 7.5],
+    ['s-cotizar', 7.5, 11.5],
+    ['s-proyectos', 11.5, 15.5],
+    ['s-agenda', 15.5, 17.5],
+    ['s-pago', 17.5, 19.5],
+    ['s-asistente', 19.5, 23.5],
+    ['s-asistente2', 23.5, 26.5],
+    ['s-finanzas', 26.5, 30],
+    ['s-end', 30, 35],
+  ];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);           // salida suave
+  const inout = (x) => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const $ = (s, el = document) => el.querySelector(s);
+  const FADE = 0.28;
+
+  window.render = (t) => {
+    for (const [id, a, b] of SCENES) {
+      const el = document.getElementById(id), local = t - a, dur = b - a;
+      const last = id === 's-end';
+      const vis = t >= a - 0.001 && t < b + (last ? 1 : FADE);
+      if (!vis) { el.style.opacity = 0; continue; }
+      const fin = last ? 1 : ease(local / FADE), fout = last ? 1 - clamp((t - 34.3) / 0.7) : 1 - clamp((t - b) / FADE);
+      el.style.opacity = Math.min(fin, fout);
+      const text = $('.top, .side, .end', el), desk = $('.desk', el), phone = $('.phone', el);
+      const p = clamp(local / dur);
+      // Título: sube 30 px al entrar
+      if (text && !last) {
+        const k = ease(local / 0.6);
+        const base = text.classList.contains('side') ? 'translateY(-50%) ' : '';
+        text.style.transform = base + `translateY(${(1 - k) * 30}px)`;
+        text.style.opacity = k;
+      }
+      // Pantalla: entra desde abajo y luego sube despacio (se ve más de la pantalla)
+      if (desk) {
+        const k = ease((local - 0.15) / 0.8);
+        desk.style.transform = `translateY(${(1 - k) * 260 - p * 70}px) scale(${0.96 + 0.04 * k})`;
+        desk.style.opacity = clamp((local - 0.1) / 0.4);
+      }
+      if (phone) {
+        const k = ease((local - 0.1) / 0.8);
+        phone.style.transform = `translateY(${(1 - k) * 220 - p * 24}px) rotate(${(1 - k) * 3}deg)`;
+        phone.style.opacity = clamp((local - 0.05) / 0.4);
+      }
+      if (id === 's-intro') {
+        const A = document.getElementById('introA'), B = document.getElementById('introB');
+        A.style.opacity = ease(t / 0.8); A.style.display = 'inline-block'; A.style.transform = `translateY(${(1 - ease(t / 0.8)) * 30}px)`;
+        const kb = ease((t - 1.5) / 0.8);
+        B.style.opacity = kb; B.style.display = 'inline-block'; B.style.transform = `translateY(${(1 - kb) * 30}px) scale(${0.96 + 0.04 * kb})`;
+        el.style.transform = `scale(${1 + 0.03 * t / 3.5})`;
+      }
+      if (last) {
+        const k = ease(local / 0.9);
+        $('.end__logo', el).style.transform = `scale(${0.9 + 0.1 * k})`;
+        $('.end__logo', el).style.opacity = k;
+        $('.end__offer', el).style.opacity = ease((local - 0.5) / 0.7);
+        $('.end__price', el).style.opacity = ease((local - 0.9) / 0.7);
+        $('.end__foot', el).style.opacity = ease((local - 1.3) / 0.7);
+      }
+    }
+  };
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('play')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % 35); requestAnimationFrame(loop); }; loop(); }
+  else render(+(q.get('t') || 0));
+</script>
+</body>
+</html>

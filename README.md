@@ -49,8 +49,16 @@ Capturas: `resumen`, `proyectos` (tablero), `agenda`, `finanzas`, `asistente` y,
 
 ## Video anuncio
 
-`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La imagen de portada del video es `assets/video/bizcontrol-anuncio-poster.jpg`. Para cambiar el video, reemplaza el MP4 (con `-movflags +faststart` para que empiece rápido) y regenera la portada:
+`assets/video/bizcontrol-anuncio.mp4` (35 s, 1080p, 30 fps, H.264 + AAC) se muestra en la sección "Míralo en acción" debajo de la portada; el enlace "Ver el anuncio" de la portada baja hasta él y lo reproduce. La portada del video es `assets/video/bizcontrol-anuncio-poster.jpg` (el segundo 5, el Resumen).
 
-```bash
-ffmpeg -ss 3 -i assets/video/bizcontrol-anuncio.mp4 -frames:v 1 -vf scale=1280:-1 -q:v 3 assets/video/bizcontrol-anuncio-poster.jpg
-```
+El video se arma con las capturas de `assets/screens/`, así que después de regenerarlas conviene volver a grabarlo:
+
+- `video-src/anuncio.html`: las escenas y sus tiempos (`SCENES`), alineados con la música: entrada hasta 3.5 s, cortes cada 4 s y cierre en 30 s. Ábrelo con `?play` para verlo en el navegador o con `?t=12` para un momento concreto.
+- `video-src/musica.m4a`: la música del anuncio.
+- `video-src/render.js`: graba la página cuadro por cuadro y la une con la música (necesita ffmpeg), y regenera la portada:
+  ```bash
+  python3 -m http.server 8080 &
+  node video-src/render.js
+  ```
+
+Escenas: Tu negocio en control → Resumen → Cotizar → Proyectos → Calendario → Cobros → Asistente con IA (computadora y teléfono) → Finanzas → cierre con "Primer mes gratis · Desde $24.99 al mes".
