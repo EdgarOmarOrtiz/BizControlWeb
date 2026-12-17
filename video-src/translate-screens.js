@@ -1,9 +1,28 @@
-// Crea la versión en inglés de las pantallas del video: lee video-src/screens/*.html y escribe video-src/screens/en/*.html
-// traduciendo los textos visibles (y title, placeholder, aria-label, alt y algunos value). Los nombres de clientes y
-// empleados, los montos y los números de documento no cambian.
+// Crea la versión en inglés de las pantallas del video y de las capturas: lee video-src/screens/*.html y escribe
+// video-src/screens/en/*.html traduciendo los textos visibles (y title, placeholder, aria-label, alt y algunos value).
+// Primero usa el diccionario de la propia app (video-src/app-en.json, copia de lib/dict.ts del repo BizControl), así los
+// textos son los mismos que ve un usuario con la app en inglés; lo que no está ahí (datos de ejemplo, fechas, mensajes del
+// asistente) sale de las listas de abajo. Los nombres de clientes y empleados, los montos y los números de documento no cambian.
 // Uso: node video-src/translate-screens.js   (vuelve a correrlo después de snapshot.js)
+// Para actualizar app-en.json desde la app: APP_DIR=../BizControl/bizcontrol-saas node video-src/translate-screens.js --dict
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, 'screens'), OUT = path.join(SRC, 'en');
+const DICT = path.join(__dirname, 'app-en.json');
+if (process.argv.includes('--dict')) {
+  const ts = fs.readFileSync(path.join(process.env.APP_DIR || '../BizControl/bizcontrol-saas', 'lib', 'dict.ts'), 'utf8');
+  const obj = new Function(ts.replace(/export const EN[^=]*=/, 'return'))();
+  fs.writeFileSync(DICT, JSON.stringify(obj, null, 1) + '\n');
+  console.log('app-en.json:', Object.keys(obj).length, 'textos');
+}
+const APP = JSON.parse(fs.readFileSync(DICT, 'utf8'));
+// Textos de la app con huecos ({n}, {p}…): "{n} facturas vencidas" → /^(.+?) facturas vencidas$/
+const APP_TPL = Object.keys(APP).filter((k) => /\{\w+\}/.test(k) && k.replace(/\{\w+\}/g, '').replace(/[^A-Za-zÁÉÍÓÚáéíóúñ]/g, '').length >= 4)
+  .map((k) => {
+    const names = [...k.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+    const re = new RegExp('^' + k.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$');
+    return { re, names, to: APP[k], lit: k.replace(/\{\w+\}/g, '').length };
+  })
+  .sort((a, b) => b.lit - a.lit); // el más específico primero ("vence en {n} días" antes que "vence {d}")
 
 // Textos completos (el texto entero del nodo, sin espacios alrededor)
 const EXACT = {
@@ -123,6 +142,10 @@ const RULES = [
   [/^vence en (\d+) días$/, (_, n) => `due in ${n} days`],
   [/^(\d+) en este periodo$/, (_, n) => `${n} this period`],
   [/^(\w+) de (\d{4})$/, (s, m, y) => (MONTHS_LONG[m] ? `${MONTHS_LONG[m]} ${y}` : s)],
+  // Fechas como las da la app en inglés (lib/agenda.ts con en-US)
+  [/^(domingo|lunes|martes|miércoles|jueves|viernes|sábado), (\d+) de (\w+)$/i, (s, d, n, m) => (MONTHS_LONG[m] ? `${DAYS[d.toLowerCase()]}, ${MONTHS_LONG[m]} ${n}` : s)],
+  [/^(\d+) (\w{3})$/, (s, n, m) => (MONTHS[m] ? `${MONTHS[m]} ${n}` : s)],
+  [/\b(\d{2})\/(\d{2})\/(\d{4}), /g, (_, mo, d, y) => `${Object.values(MONTHS)[+mo - 1]} ${+d}, ${y}, `],
   // Fechas y horas
   [/\b(domingo|lunes|martes|miércoles|jueves|viernes|sábado), (\d+) (\w{3})\b/g, (s, d, n, m) => (MONTHS[m] ? `${DAYS[d]}, ${MONTHS[m]} ${n}` : s)],
   [/(\d) a\. m\./g, '$1 AM'], [/(\d) p\. m\./g, '$1 PM'],
@@ -139,11 +162,21 @@ const encode = (s, attr) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 const tr = (raw) => {
   const t = raw.trim();
   if (!t || !/[A-Za-zÁÉÍÓÚáéíóúñ]/.test(t)) return raw;
-  if (EXACT[t]) return raw.replace(t, EXACT[t]);
+  return raw.replace(t, trText(t));
+};
+const trText = (t) => {
+  if (APP[t] !== undefined) return APP[t];
+  if (EXACT[t]) return EXACT[t];
+  for (const { re, names, to } of APP_TPL) {
+    const m = re.exec(t);
+    if (m) return names.reduce((out, n, i) => out.split(`{${n}}`).join(trText(m[i + 1])), to);
+  }
+  // Partes separadas por " · " (cliente · fecha · estado…): cada una por su lado
+  if (t.includes(' · ') && !t.includes('\n')) return t.split(' · ').map((x) => (x.trim() ? trText(x.trim()) : x)).join(' · ');
   let s = t;
   for (const [re, to] of RULES) s = s.replace(re, to);
   s = s.replace(PHRE, (m) => PHRASES[m]);
-  return raw.replace(t, s);
+  return s;
 };
 
 const translate = (html) => {
@@ -153,7 +186,7 @@ const translate = (html) => {
     return part
       .replace(/>([^<]+)</g, (_, txt) => '>' + encode(tr(decode(txt))) + '<')
       .replace(/\b(title|placeholder|aria-label|alt)="([^"]*)"/g, (_, a, v) => `${a}="${encode(tr(decode(v)), true)}"`)
-      .replace(/\bvalue="([^"]*)"/g, (m, v) => { const d = decode(v); return EXACT[d] || PHRASES[d] ? `value="${encode(EXACT[d] || PHRASES[d], true)}"` : m; });
+      .replace(/\bvalue="([^"]*)"/g, (m, v) => { const d = decode(v); const v2 = APP[d] || EXACT[d] || PHRASES[d]; return v2 ? `value="${encode(v2, true)}"` : m; });
   }).join('')
     .replace('<html lang="es"', '<html lang="en"')
     .replace('href="app.css"', 'href="../app.css"')
