@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>BizControl — anuncio "Esferas" (propuesta)</title>
+<!-- Propuesta de anuncio nuevo: las esferas son el negocio (clientes, trabajos, equipo, cobros) y BizControl las pone en su sitio.
+     Ábrelo con ?play para verlo en el navegador, con ?t=20 para un momento concreto y con ?lang=en en inglés. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(../../assets/fonts/poppins-latin-400-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:500;src:url(../../assets/fonts/poppins-latin-500-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:600;src:url(../../assets/fonts/poppins-latin-600-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:700;src:url(../../assets/fonts/poppins-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F2F3F7;overflow:hidden}
+body{font-family:Poppins,sans-serif;color:#0B1020;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#F2F3F7;transform-origin:0 0}
+.abs{position:absolute}
+.ball{position:absolute;left:0;top:0;display:none;will-change:transform}
+.ball .in{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;line-height:1;letter-spacing:-.02em}
+.ball .in svg{width:1.45em;height:1.45em}
+.shadow{position:absolute;left:0;top:0;border-radius:50%;background:#1B2559;filter:blur(14px)}
+.word{position:absolute;white-space:nowrap;font-weight:700;letter-spacing:-.045em;line-height:1;will-change:transform}
+.title{position:absolute;font-weight:700;letter-spacing:-.045em;line-height:1.04;white-space:nowrap}
+.title span{display:inline-block;will-change:transform}
+.sub{position:absolute;font-weight:500;letter-spacing:-.015em;line-height:1.36;color:#5A6280}
+.sub span{display:inline-block;white-space:pre}
+.new{position:absolute;padding:9px 24px 10px;border-radius:99px;background:#2A57FF;color:#fff;font-size:28px;font-weight:600;letter-spacing:-.01em;transform-origin:0 50%}
+.panel{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 2px 4px rgba(27,37,89,.04),0 40px 90px rgba(60,80,140,.16);color:#1B2559}
+.mut{color:#5F6987}
+.pill{display:inline-block;border-radius:99px;font-weight:600;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.phone{border-radius:78px;background:#F4F7FE;box-shadow:0 0 0 10px #fff,0 0 0 12px #DDE2EE,0 60px 120px rgba(50,70,130,.24)}
+.phone .isl{position:absolute;top:20px;left:50%;width:150px;height:42px;margin-left:-75px;border-radius:99px;background:#05070F}
+.phone .clk{position:absolute;top:25px;left:54px;font-weight:600;font-size:23px}
+.phone .bat{position:absolute;top:32px;right:50px;width:36px;height:18px;border-radius:6px;background:#1B2559}
+.card{position:absolute;background:#fff;box-shadow:0 1px 2px rgba(27,37,89,.04),0 10px 30px rgba(112,144,176,.14)}
+.hole{position:absolute;border:3.5px solid #8A93B2;background:#fff}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="motor.js"></script>
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es';
+const TX = {
+  es: {
+    song: ['Tu', 'negocio', 'nunca', 'para.'],
+    names: ['Trabajos.', 'Clientes.', 'Equipo.', 'Cotizaciones.', 'Cobros.'], all: 'Todo a la vez.',
+    s2: ['Todo en', 'su sitio.'], s2b: ['BizControl reúne tu negocio', 'en una sola app.'],
+    hi: '¡Bienvenido de nuevo, Carlos!', todo: 'Por atender',
+    rows: [['2 facturas vencidas', 'Colmado La Esquina, Familia Ortiz'], ['7 mensajes listos para revisar', 'El asistente los preparó.'], ['Cambio de tubería va retrasado', 'Hotel Playa Azul'], ['1 cotización vence esta semana', 'Clínica San Juan'], ['1 proyecto sin programar', 'Reparación de balcones']],
+    s3: ['Cotiza en', 'segundos.'], s3b: ['Horas, materiales e IVU,', 'calculados al instante.'], s3c: ['Al aceptarse, el proyecto', 'se crea solo.'],
+    quote: 'Nueva cotización', job: 'Remodelación de cocina', cust: 'Familia Ortiz',
+    items: [['Mano de obra', '40 h × $60.00', 2400], ['Gabinete de cocina', '14 pies × $240.00', 3360], ['Loseta cerámica 12x12', '120 × $4.20', 504], ['Breaker 20A', '2 × $16.00', 32]],
+    subt: 'Subtotal', tax: 'IVU (11.5%)', total: 'Total', save: 'Guardar cotización', saved: 'Guardada', accepted: 'Aceptada',
+    s4: ['Cada trabajo,', 'paso a paso.'], s4b: ['Tu equipo marca cada tarea.', 'El avance se calcula solo.'], nuevo: 'Nuevo',
+    prog: 'Avance del trabajo', of: (a, b) => `${a} de ${b} tareas · ${Math.round((a / b) * 100)} %`, inprog: 'En proceso',
+    tasks: [['Retirar gabinetes viejos', '9:10 a. m. · José Medina'], ['Mover la plomería', '11:35 a. m. · José Medina'], ['Instalar gabinetes', '2:20 p. m. · Luis Rosa'], ['Colocar losetas', '4:05 p. m. · Luis Rosa'], ['Pintar y limpiar', '']], done: 'Hecha', pend: 'Pendiente',
+    s5: ['Tu cliente', 've el avance.'], s5b: ['Le envías un enlace.', 'No tiene que crear cuenta.'], link: 'Enlace de seguimiento', track: ['Seguimiento de tu trabajo con', 'Rivera Construction'], est: 'Fecha estimada para terminar:', estd: 'miércoles, 23 dic', av: 'Avance', photos: 'Fotos',
+    s6: ['Tu asistente', 'recomienda.'], s6c: 'Tú decides.', s6b: ['Detecta proyectos sin responsable', 'y busca a la mejor persona.'],
+    noone: 'Pintura de oficinas', nocust: 'Oficinas Delta', starts: 'Empieza mañana', resp: 'Responsable', days: ['mié 23', 'jue 24', 'vie 25', 'sáb 26'], busy: 'Ocupado', why: ['Libre esos días', 'Ya trabajó con este cliente'], ok: 'Aprobar', unas: 'Sin asignar',
+    s7: ['Y prepara', 'tus cobros.'], s7b: ['Escribe el mensaje por ti.', 'Tú lo revisas y lo envías.'], late: '4 días vencida', meta: 'FAC-0012 · Saldo $3,510.02',
+    msg: 'Hola, Marta Ortiz. Le recuerdo que la factura FAC-0012 venció el 18 de diciembre y tiene un saldo de $3,510.02. Puede pagarla aquí:', url: 'bizcontrol.app/pay/…', msg2: 'Si ya la pagó, no haga caso a este mensaje. ¡Gracias!', wa: 'Enviar por WhatsApp', edit: 'Editar',
+    s8: 'Cobra como quieras.', s8b: 'Tu cliente paga desde un enlace.', ways: ['Tarjeta', 'ATH Móvil', 'PayPal'], inv: 'Factura FAC-0012', bal: 'Balance', paid: 'Pagada. ¡Gracias!',
+    s9: ['Tus números,', 'claros.'], s9b: ['Ventas, beneficio', 'y lo que te deben.'], sales: 'Ventas', months: ['ago', 'sep', 'oct', 'nov', 'dic'],
+    end: ['Tu negocio.', 'En control'], free: 'Primer mes gratis en todos los planes.', fine: 'Algunas funciones dependen del plan. El asistente es un complemento.',
+  },
+  en: {
+    song: ['Your', 'business', 'never', 'stops.'],
+    names: ['Jobs.', 'Customers.', 'Team.', 'Quotes.', 'Payments.'], all: 'All at once.',
+    s2: ['Everything', 'in its place.'], s2b: ['BizControl brings your business', 'together in one app.'],
+    hi: 'Welcome back, Carlos!', todo: 'Needs attention',
+    rows: [['2 overdue invoices', 'Colmado La Esquina, Familia Ortiz'], ['7 messages ready to review', 'The assistant prepared them.'], ['Pipe replacement is behind schedule', 'Hotel Playa Azul'], ['1 quote expires this week', 'Clínica San Juan'], ['1 project not scheduled', 'Balcony repair']],
+    s3: ['Quote in', 'seconds.'], s3b: ['Hours, materials and tax,', 'calculated instantly.'], s3c: ['Once accepted, the project', 'creates itself.'],
+    quote: 'New quote', job: 'Kitchen remodel', cust: 'Familia Ortiz',
+    items: [['Labor', '40 h × $60.00', 2400], ['Kitchen cabinet', '14 ft × $240.00', 3360], ['Ceramic tile 12x12', '120 × $4.20', 504], ['20A breaker', '2 × $16.00', 32]],
+    subt: 'Subtotal', tax: 'Sales tax (11.5%)', total: 'Total', save: 'Save quote', saved: 'Saved', accepted: 'Accepted',
+    s4: ['Every job,', 'step by step.'], s4b: ['Your team checks off each task.', 'Progress adds itself up.'], nuevo: 'New',
+    prog: 'Job progress', of: (a, b) => `${a} of ${b} tasks · ${Math.round((a / b) * 100)} %`, inprog: 'In progress',
+    tasks: [['Remove old cabinets', '9:10 AM · José Medina'], ['Move the plumbing', '11:35 AM · José Medina'], ['Install cabinets', '2:20 PM · Luis Rosa'], ['Lay the tile', '4:05 PM · Luis Rosa'], ['Paint and clean up', '']], done: 'Done', pend: 'Pending',
+    s5: ['Your customer', 'sees progress.'], s5b: ['You send a link.', 'No account needed.'], link: 'Tracking link', track: ['Your job with', 'Rivera Construction'], est: 'Estimated finish:', estd: 'Wednesday, Dec 23', av: 'Progress', photos: 'Photos',
+    s6: ['Your assistant', 'recommends.'], s6c: 'You decide.', s6b: ['It spots projects with no one', 'assigned and finds the best fit.'],
+    noone: 'Office painting', nocust: 'Oficinas Delta', starts: 'Starts tomorrow', resp: 'Assigned to', days: ['Wed 23', 'Thu 24', 'Fri 25', 'Sat 26'], busy: 'Busy', why: ['Free those days', 'Has worked with this customer'], ok: 'Approve', unas: 'Unassigned',
+    s7: ['And preps your', 'payments.'], s7b: ['It writes the message for you.', 'You review it and send it.'], late: '4 days overdue', meta: 'FAC-0012 · Balance $3,510.02',
+    msg: 'Hello, Marta Ortiz. A reminder that invoice FAC-0012 was due on December 18 and has a balance of $3,510.02. You can pay it here:', url: 'bizcontrol.app/pay/…', msg2: 'If you have already paid it, please ignore this message. Thank you!', wa: 'Send on WhatsApp', edit: 'Edit',
+    s8: 'Get paid your way.', s8b: 'Your customer pays from a link.', ways: ['Card', 'ATH Móvil', 'PayPal'], inv: 'Invoice FAC-0012', bal: 'Balance', paid: 'Paid. Thank you!',
+    s9: ['Your numbers,', 'clear.'], s9b: ['Sales, profit', 'and what you’re owed.'], sales: 'Sales', months: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    end: ['Your business.', 'In control'], free: 'First month free on every plan.', fine: 'Some features depend on the plan. The assistant is an add-on.',
+  },
+}[LANG];
+const DUR = 56, $ = document.getElementById('stage');
+const el = (html, parent = $) => { const d = document.createElement('div'); d.innerHTML = html.trim(); const n = d.firstChild; parent.appendChild(n); return n };
+const ic = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = { // los mismos iconos de la app (components/Icon.tsx)
+  dollar: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z"/><path d="M9 11h8M9 14.5h5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  files: '<path d="M8 3h8l4 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v4h4M9 12h6M9 16h6"/>', calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', check: '<path d="M5 12l5 5 9-10"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>', card: '<rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M6.500 15h4"/>', phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M11 18.500h2"/>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+};
+const CK = ic(I.check, 3.2);
+const css = (n, o) => { for (const k in o) n.style[k] = o[k] };
+const tr = (n, x, y, s = 1, extra = '') => { n.style.transform = `translate(${x}px,${y}px) scale(${s})${extra}` };
+const show = (n, on) => { n._d ??= n.style.display; n.style.display = on ? n._d : 'none'; return on };
+
+/* ---------- Sonidos: la página los anota y sonido.py los sintetiza ---------- */
+const EV = []; const ev = (t, ty, v = 1, x = 960, n = 0) => EV.push({ t: +t.toFixed(4), ty, v: +v.toFixed(3), pan: +((x - 960) / 960).toFixed(3), n });
+
+/* ---------- Títulos: cada palabra sube con resorte y se va hacia arriba ---------- */
+const titles = [];
+function title(lines, o) {
+  const n = el(`<div class="title" style="left:${o.x}px;top:${o.y}px;font-size:${o.size}px;color:${o.color || '#0B1020'};${o.center ? 'transform:translateX(-50%);text-align:center' : ''}">${lines.map((l) => `<div>${l.split(' ').map((w) => `<span>${w}</span>`).join(' ')}</div>`).join('')}</div>`, o.parent || $);
+  titles.push({ n, w: [...n.querySelectorAll('span')], in: o.in, out: o.out, st: o.st ?? 0.12, dy: o.size * 0.55 }); return n;
+}
+function sub(lines, o) {
+  const n = el(`<div class="sub" style="left:${o.x}px;top:${o.y}px;font-size:${o.size || 40}px;${o.color ? `color:${o.color};` : ''}${o.center ? 'transform:translateX(-50%);text-align:center;white-space:nowrap' : ''}">${lines.map((l) => `<div><span>${l}</span></div>`).join('')}</div>`);
+  titles.push({ n, w: [...n.querySelectorAll('span')], in: o.in, out: o.out, st: 0.1, dy: 26, soft: true }); return n;
+}
+function drawTitles(t) {
+  for (const T of titles) {
+    if (!show(T.n, t > T.in - 0.02 && t < T.out + 0.4)) continue;
+    T.w.forEach((w, i) => {
+      const a = T.in + i * T.st, b = T.out + i * 0.035, s = T.soft ? seg(t, a, a + 0.55, E.out) : spring(t, a, 1.9, 0.62), q = seg(t, b, b + 0.28, E.in);
+      w.style.opacity = seg(t, a, a + (T.soft ? 0.4 : 0.16)) * (1 - q); w.style.transform = `translateY(${T.dy * (1 - s) - 50 * q}px)`;
+    });
+  }
+}
+
+/* ---------- Esferas del reparto ---------- */
+const layer = document.createElement('div'); layer.className = 'abs'; layer.style.cssText = 'left:0;top:0;width:1920px;height:1080px;z-index:50';
+const B = {}; for (const [n, c] of [['azul', 'azul'], ['coral', 'coral'], ['morado', 'morado'], ['ambar', 'ambar'], ['verde', 'verde'], ['a1', 'azul'], ['a2', 'coral'], ['a3', 'verde'], ['orbe', 'morado'], ['envia', 'ambar'], ['paga', 'verde'], ['b0', 'coral'], ['b1', 'ambar'], ['b2', 'azul'], ['b3', 'morado'], ['b4', 'verde'], ['punto', 'ambar']]) B[n] = new Ball(n, c);
+const FN = []; // dibujantes de cada escena: f(t)
+const FLOOR = 905;
+
+function build() {
+  /* === 1 · Nunca para (0–7) ===================================================================== */
+  const W = TX.song.map((w) => el(`<div class="word" style="font-size:176px;top:470px">${w}</div>`));
+  const gap = 46, tot = W.reduce((s, w) => s + w.offsetWidth, 0) + gap * 3, fit = Math.min(1, 1740 / tot); let x = 960 - (tot * fit) / 2;
+  W.forEach((w) => { w.style.fontSize = 176 * fit + 'px' }); const cx = W.map((w) => { const c = x + w.offsetWidth / 2; w.style.left = x + 'px'; x += w.offsetWidth + gap * fit; return c });
+  const R1 = 78, top1 = 470 + 176 * fit * 0.2 - R1;
+  B.azul.at(0, { x: cx[0] - 60, y: 96, w: R1 * 2, h: R1 * 2 }).fall(0.5, { x: cx[0], y: top1 });
+  [1, 1.5, 2].forEach((t, i) => B.azul.hop(t, { x: cx[i + 1], y: top1 + (i === 0 ? 30 * fit : i === 1 ? 30 * fit : 26 * fit) }));
+  B.azul.hop(3, { x: 560, y: FLOOR - 150, w: 300, h: 300 }, { H: 800, land: false });
+  [0.5, 1, 1.5, 2].forEach((t, i) => ev(t, 'nota', 0.9, cx[i], i));
+  FN.push((t) => W.forEach((w, i) => { const a = 0.5 + i * 0.5; if (!show(w, t >= a && t < 3)) return; const s = spring(t, a - 0.02, 3, 0.36), q = seg(t, 2.6 + i * 0.03, 2.86 + i * 0.03, E.in); w.style.opacity = 1 - q; w.style.transformOrigin = '50% 90%'; w.style.transform = `translateY(${14 * (1 - s) - 90 * q}px) scale(${1 + 0.05 * (1 - s)},${0.74 + 0.26 * s})` }));
+
+  // Nombres de lo que se mueve, uno por pulso
+  const NT = [3, 3.5, 4, 4.5, 5], NC = ['azul', 'coral', 'morado', 'ambar', 'verde'];
+  const nm = TX.names.map((w, i) => el(`<div class="word" style="font-size:190px;left:960px;top:270px;z-index:60">${w.slice(0, -1)}<span style="color:${COL[NC[i]][1]}">.</span></div>`)).concat(el(`<div class="word" style="font-size:190px;left:960px;top:270px;z-index:60">${TX.all}</div>`));
+  FN.push((t) => nm.forEach((w, i) => { const a = i < 5 ? NT[i] : 5.5, b = i < 4 ? NT[i + 1] : i === 4 ? 5.5 : 6.75; if (!show(w, t >= a && t < b + (i === 5 ? 0.3 : 0))) return; const s = spring(t, a - 0.02, 2.8, 0.5), q = i === 5 ? seg(t, b, b + 0.28, E.in) : 0; w.style.opacity = 1 - q; w.style.transform = `translate(-50%,${40 * (1 - s) - 60 * q}px) scale(${0.8 + 0.2 * s})` }));
+
+  // Desorden: las cinco grandes caen en su pulso y las pequeñas llenan la pantalla
+  const big = [['azul', 150, 560, 3, 340], ['coral', 96, 1330, 3.5, -420], ['morado', 118, 860, 4, 260], ['ambar', 82, 300, 4.5, 520], ['verde', 132, 1560, 5, -460]];
+  const balls = big.map(([n, r, x0, tl, vx], i) => { if (i === 0) return { r, x: x0, y: FLOOR - r - 0.5, vx, vy: 1500, e: 0.9, t: 3 }; const D = FLOOR - r + 260, T = Math.sqrt((2 * D) / G); return { r, x: x0 - vx * T, y: -260, vx, vy: 0, e: 0.88, t: tl - T } });
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const cols = ['azul', 'coral', 'morado', 'ambar', 'verde'], minis = [];
+  for (let i = 0; i < 40; i++) { const r = 14 + rnd() * rnd() * 46, c = cols[i % 5]; balls.push({ r, x: 80 + rnd() * 1760, y: -80 - rnd() * 260, vx: (rnd() - 0.5) * 1400, vy: 300 + rnd() * 900, e: 0.86, t: 4.35 + 1.75 * Math.sqrt(i / 40) }); minis.push(new Ball('m' + i, c)) }
+  const sim = simulate({ floor: FLOOR, t0: 2.9, t1: 7.1, balls });
+  sim.ev.filter((e) => e.t < 6.45).forEach((e) => ev(e.t, 'bote', e.v, e.x, balls[e.i].r));
+  const slow = (t) => (t < 6.4 ? t : 6.4 + 0.16 * (1 - Math.exp(-(t - 6.4) / 0.16))); // se detiene en el aire
+  const shadows = balls.map(() => { const s = el('<div class="shadow"></div>'); s.style.zIndex = 1; return s });
+  const last = big.map((_, i) => sim.pos(i, slow(7))), PH = { x: 1120, y: 90, s: 1 }; // teléfono de la escena 2
+  FN.push((t) => shadows.forEach((s, i) => { const k = t < 3 ? (i === 0 && t > 2.4 ? B.azul.raw(t) : null) : t < 7.1 ? sim.pos(i, slow(t)) : null; if (!show(s, !!k)) return; const r = balls[i].r, h = clamp((FLOOR - r - k.y) / 620); css(s, { width: r * 1.7 + 'px', height: r * 0.24 + 'px', opacity: 0.2 * (1 - h) ** 2 * (1 - seg(t, 6.7, 7)) }); tr(s, k.x - r * 0.85, FLOOR - r * 0.08) }));
+  big.forEach(([n, r], i) => { B[n].fn = (t) => { if (t < 3 || t >= 7 || (i && t < balls[i].t)) return null; const p = sim.pos(i, slow(t)); return p && { ...p, w: 2 * r, h: 2 * r, r: null, op: 1, z: 3, col: n, txt: '', txtOp: 1, S: sim.squash(i, slow(t)) } } });
+  minis.forEach((m, j) => { layer.appendChild(m.el); m.fn = (t) => { const i = j + 5, q = balls[i]; if (t < q.t || t > 7.75) return null; const a = 7 + (j % 9) * 0.02, u = seg(t, a, a + 0.5, E.in), p = sim.pos(i, slow(Math.min(t, 7))); if (!p) return null; const d = 2 * q.r * (1 - u); return { x: lerp(p.x, PH.x + 270, u), y: lerp(p.y, 620, u), w: d, h: d, r: null, op: 1, z: 1, col: m.col, txt: '', txtOp: 1, S: u ? 0 : sim.squash(i, slow(t)) } }; ALL.push(m) });
+  ev(6.4, 'freno', 1); ev(7, 'aspira', 1, 1400);
+
+  /* === 2 · Todo en su sitio (7–12) ============================================================== */
+  title(TX.s2, { x: 150, y: 350, size: 150, in: 7.5, out: 11.55 }); sub(TX.s2b, { x: 158, y: 690, size: 42, in: 8.3, out: 11.55 });
+  const ph = el(`<div class="panel phone" style="width:620px;height:1120px"><i class="isl"></i><b class="clk">9:41</b><i class="bat"></i>
+    <b class="abs" style="left:36px;top:96px;font-size:25px">Rivera Construction</b><b class="abs" style="left:36px;top:142px;font-size:33px;letter-spacing:-.03em;white-space:nowrap">${TX.hi}</b>
+    <div class="card" style="left:22px;top:206px;width:576px;height:770px;border-radius:34px"></div>
+    <b class="abs" style="left:48px;top:228px;font-size:27px;font-weight:600">${TX.todo}</b><span class="abs pill num" style="right:46px;top:228px;font-size:21px;padding:4px 16px;background:#FDECEA;color:#B42318">0</span>
+    ${TX.rows.map((r, i) => `<div class="abs row" style="left:48px;top:${290 + i * 130}px;width:524px;height:130px;border-top:2px solid #EEF1F8"><i class="abs" style="left:0;top:31px;width:68px;height:68px;border-radius:50%;background:#EEF1F8"></i><div class="abs tx" style="left:92px;top:${LANG === 'en' && i === 2 ? 16 : 30}px;width:436px"><b style="display:block;font-size:27px;font-weight:600;line-height:1.25;letter-spacing:-.03em">${r[0]}</b><span class="mut" style="font-size:22px;white-space:nowrap;letter-spacing:-.02em">${r[1]}</span></div></div>`).join('')}</div>`);
+  const phRows = [...ph.querySelectorAll('.tx')], phN = ph.querySelector('.pill');
+  SPACE.ph = (t) => ({ x: PH.x, y: PH.y + 1150 * (1 - spring(t, 7.08, 1.35, 0.68)) + 1250 * seg(t, 11.55, 12.05, E.in) + 7 * [8, 8.5, 9, 9.5, 10].reduce((s, a) => s + hit(t, a, 3.4, 9), 0), s: 1 });
+  const RT = [8, 8.5, 9, 9.5, 10], RB = ['verde', 'morado', 'coral', 'ambar', 'azul'], RI = ['dollar', 'chat', 'clock', 'files', 'calendar'];
+  FN.push((t) => { if (!show(ph, t > 7 && t < 12.1)) return; const q = SPACE.ph(t); tr(ph, q.x, q.y); phRows.forEach((n, i) => { const s = spring(t, RT[i], 2.2, 0.6); n.style.opacity = seg(t, RT[i], RT[i] + 0.15); n.style.transform = `translateX(${46 * (1 - s)}px)` }); const c = RT.filter((a) => t >= a).length; phN.textContent = c; phN.style.transform = `scale(${1 + 0.3 * RT.reduce((s, a) => s + hit(t, a, 3, 10), 0)})` });
+  RB.forEach((n, i) => { const j = big.findIndex((b) => b[0] === n), p = last[j], r = big[j][1], hv = 0.12 * i;
+    B[n].at(7, { x: p.x, y: p.y, w: 2 * r, h: 2 * r, z: 6 - i }).to(7.55 + hv * 0.4, { x: PH.x + 60 + i * 105, y: 190 - (i % 2) * 70, w: 96, h: 96 }, 'ease').hop(RT[i], { x: 82, y: 290 + i * 130 + 65, w: 72, h: 72, sp: 'ph', txt: ic(I[RI[i]]) }, { H: 90 + 30 * i }); ev(RT[i], 'nota', 0.8, 1300, 4 + i) });
+  ['verde', 'morado', 'coral', 'azul'].forEach((n) => B[n].to(11.7, {}, 'lin').to(11.84, { op: 0 }, 'lin'));
+
+  /* === 3 · Cotiza en segundos (12–18) =========================================================== */
+  const CX = 960, CY = 78, CW = 810, CH = 924;
+  SPACE.cd = (t) => { const s = spring(t, 11.75, 1.4, 0.68), u = seg(t, 23.95, 24.6, E.ease); return { x: lerp(CX, -950, u), y: CY + 1050 * (1 - s) + 7 * [12.5, 13, 13.5, 14, 15, 19, 19.5, 20, 20.5].reduce((q, a) => q + hit(t, a, 3.6, 9), 0), s: 1 } };
+  title(TX.s3, { x: 130, y: 360, size: 142, in: 11.95, out: 17.5 }); sub(TX.s3b, { x: 138, y: 702, in: 13, out: 15.55 }); sub(TX.s3c, { x: 138, y: 702, in: 16, out: 17.5 });
+  const cd = el(`<div class="panel" style="width:${CW}px;height:${CH}px;border-radius:48px;overflow:hidden">
+    <div class="abs" style="left:52px;top:42px"><b style="display:block;font-size:38px;letter-spacing:-.03em;line-height:1.2">${TX.job}</b><span class="mut" style="font-size:25px">${TX.cust}</span></div>
+    <div class="q">${TX.items.map((r, i) => `<div class="abs qi" style="left:0;top:${168 + i * 104}px;width:${CW}px;height:104px"><i class="abs" style="left:81px;top:41px;width:18px;height:18px;border-radius:50%;background:#FFC247"></i><div class="abs" style="left:142px;top:19px"><b style="display:block;font-size:29px;font-weight:600;letter-spacing:-.02em;line-height:1.2">${r[0]}</b><span class="mut num" style="font-size:22px">${r[1]}</span></div><b class="abs num" style="right:52px;top:31px;font-size:30px;font-weight:600">${money(r[2])}</b></div>`).join('')}
+      <div class="abs tot" style="left:28px;top:608px;width:${CW - 56}px;height:288px;border-radius:36px;background:linear-gradient(135deg,#1B2559,#2C3A7A);color:#fff"><span class="abs num sb" style="left:36px;top:26px;font-size:23px;color:#B9C3E6"></span><span class="abs" style="left:36px;top:84px;font-size:32px;font-weight:600">${TX.total}</span><b class="abs num tv" style="right:36px;top:64px;font-size:64px;letter-spacing:-.035em;line-height:1.2"></b>
+        <div class="abs sv" style="left:28px;top:168px;width:${CW - 112}px;height:94px;border-radius:28px;background:#fff;color:#2A57FF;font-weight:600;font-size:32px;display:grid;place-items:center"></div></div></div>
+    <div class="k"><div class="abs" style="left:52px;top:176px;right:52px;display:flex;justify-content:space-between;font-size:26px"><span class="mut">${TX.prog}</span><b class="num pt" style="font-weight:600"></b></div>
+      <div class="abs" style="left:52px;top:226px;width:${CW - 104}px;height:26px;border-radius:99px;background:#EEF0F3;overflow:hidden"><i class="pb" style="display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2A57FF,#6C8CFF)"></i></div>
+      ${TX.tasks.map((r, i) => `<div class="abs ti" style="left:0;top:${276 + i * 126}px;width:${CW}px;height:126px"><i class="hole" style="left:52px;top:32px;width:62px;height:62px;border-radius:19px"></i><div class="abs" style="left:146px;top:27px"><b style="position:relative;display:inline-block;font-size:31px;font-weight:600;letter-spacing:-.02em;line-height:1.2;white-space:nowrap">${r[0]}<i class="st" style="position:absolute;left:0;top:54%;height:3px;width:100%;background:#8A93B2;transform-origin:0 50%"></i></b><span class="mut me" style="display:block;font-size:22px"></span></div></div>`).join('')}</div>
+    <div class="abs v1 pill" style="right:52px;top:58px;background:#F0ECFF;color:#5B3FD6;font-size:25px;padding:9px 24px">${TX.inprog}</div></div>`);
+  const q = (s) => cd.querySelector(s), qa = (s) => [...cd.querySelectorAll(s)], QT = [12.5, 13, 13.5, 14], cum = [0, 2400, 5760, 6264, 6296];
+  const qi = qa('.qi'), ti = qa('.ti'), sv = q('.sv'), TT = [19, 19.5, 20, 20.5], v1 = q('.v1');
+  FN.push((t) => {
+    if (!show(cd, t > 11.7 && t < 24.7)) return; const c = SPACE.cd(t); tr(cd, c.x, c.y, c.s);
+    const out = seg(t, 17.55, 17.95, E.in); q('.q').style.display = t < 18 ? '' : 'none'; q('.k').style.display = t > 17.7 ? '' : 'none';
+    if (t < 18) {
+      qi.forEach((n, i) => { const s = spring(t, QT[i], 2.3, 0.55); n.style.opacity = seg(t, QT[i], QT[i] + 0.12) * (1 - seg(t, 17.5 + i * 0.03, 17.75 + i * 0.03)); n.style.transform = `translate(${60 * (1 - s) - 200 * seg(t, 17.5 + i * 0.03, 17.85 + i * 0.03, E.in)}px,0)` });
+      let v = 0; QT.forEach((a, i) => (v += (cum[i + 1] - cum[i]) * seg(t, a, a + 0.4, E.out))); q('.tv').textContent = money(v * 1.115); q('.sb').textContent = `${TX.subt} ${money(v)} · ${TX.tax} ${money(v * 0.115)}`;
+      const p = spring(t, 11.75, 1.4, 0.7), press = hit(t, 15, 2.6, 7), ok = t >= 15.02; q('.tot').style.transform = `translateY(${(1 - p) * 120 + 380 * out}px) scale(${1 - 0.015 * press})`;
+      if (sv._ok !== ok) { sv._ok = ok; sv.innerHTML = ok ? `<span style="display:flex;align-items:center;gap:14px"><i style="width:36px;height:36px;display:block">${CK}</i>${TX.saved}</span>` : TX.save } css(sv, { transform: `scale(${1 - 0.07 * press})`, background: ok ? '#0FAE66' : '#fff', color: ok ? '#fff' : '#2A57FF' });
+    }
+    if (t > 17.7) {
+      const n = TT.filter((a) => t >= a).length; let g = 0; TT.forEach((a) => (g += 20 * spring(t, a + 0.02, 1.8, 0.55))); q('.pb').style.width = Math.max(0, g) + '%'; q('.pt').textContent = TX.of(n, 5); q('.k').style.opacity = seg(t, 17.75, 18);
+      ti.forEach((n2, i) => { const a = 17.8 + i * 0.07, s = spring(t, a, 1.9, 0.6), dn = t >= (TT[i] ?? 1e9); n2.style.opacity = seg(t, a, a + 0.2); n2.style.transform = `translateX(${130 * (1 - s)}px)`; const k = TT[i] ? seg(t, TT[i] + 0.05, TT[i] + 0.35, E.out) : 0; n2.querySelector('.st').style.transform = `scaleX(${k})`; n2.querySelector('b').style.color = k > 0 ? mix('#1B2559', '#7D86A5', k) : '#1B2559'; n2.querySelector('.me').textContent = dn ? `${TX.done} · ${TX.tasks[i][1]}` : TX.pend });
+    }
+    v1.style.opacity = seg(t, 18.05, 18.12); 
+  });
+  // La esfera ámbar baja renglón por renglón, guarda la cotización y se vuelve la etiqueta "Aceptada"
+  B.ambar.to(11.55, {}, 'lin').at(11.56, { sp: null, x: PH.x + 82, y: PH.y + 290 + 390 + 65 }).hop(12.5, { sp: 'cd', x: 90, y: 168 + 50, w: 62, h: 62, txt: '' }, { H: 420 });
+  [13, 13.5, 14].forEach((t, i) => B.ambar.hop(t, { y: 168 + (i + 1) * 104 + 50 }, { H: 120 })); B.ambar.hop(15, { x: CW / 2, y: 608 + 168 - 42, w: 84, h: 84 }, { H: 620, sq: 0.24 });
+  B.ambar.hop(16, { x: CW - 52 - 92, y: 84, w: 54, h: 54 }, { H: 330 }).to(16.45, { w: 206, h: 56, x: CW - 52 - 103, col: 'verde', txt: `<span style="font-size:26px;letter-spacing:-.01em">${TX.accepted}</span>` }, 'spring', { f: 2.4, z: 0.5 }).to(17.95, {}, 'lin').to(18.12, { w: 60, h: 56, op: 0, txt: '' }, 'in');
+  QT.forEach((t, i) => ev(t, 'nota', 0.8, 1050, [0, 2, 3, 5][i])); ev(15, 'boton', 1, 1360); ev(16, 'nota', 1, 1700, 8); ev(16.05, 'brillo', 0.8, 1700); ev(17.6, 'aire', 0.6, 1360);
+
+  /* === 4 · Tareas (18–24) ======================================================================== */
+  title(TX.s4, { x: 130, y: 340, size: LANG === 'en' ? 118 : 116, in: 18.05, out: 23.5 }); sub(TX.s4b, { x: 138, y: 630, in: 18.9, out: 23.5 });
+  const nw = [[18.35, 23.5, 134, 246], [25.35, 29.4, 134, 186], [31.1, 35.6, 126, 238]].map(([a, b, l, tp]) => [el(`<div class="new" style="left:${l}px;top:${tp}px;z-index:21">${TX.nuevo}</div>`), a, b]);
+  FN.push((t) => nw.forEach(([n, a, b]) => { if (show(n, t > a && t < b + 0.3)) n.style.transform = `scale(${spring(t, a, 2.4, 0.5) * (1 - seg(t, b, b + 0.22, E.in))})` }));
+  ['coral', 'azul', 'morado', 'verde'].forEach((n, i) => { const y = 276 + i * 126 + 63; B[n].at(TT[i] - 0.62, { op: 1, sp: null, x: CX + 83 + (i % 2 ? 190 : -210), y: -120, w: 96, h: 96, txt: '', z: 3 }).to(TT[i], { sp: 'cd', x: 83, y, w: 74, h: 74 }, 'fall').to(TT[i] + 0.5, { w: 62, h: 62, r: 19, txt: CK }, 'spring', { f: 2.6, z: 0.5 }); ev(TT[i], 'nota', 1, 1050, [3, 5, 7, 9][i]); ev(TT[i], 'tapon', 0.8, 1050) });
+
+  /* === 5 · Enlace de seguimiento (24–30) ========================================================= */
+  title(TX.s5, { x: 130, y: 280, size: LANG === 'en' ? 112 : 124, in: 24.5, out: 29.4 }); sub(TX.s5b, { x: 138, y: 570, in: 25.2, out: 29.4 });
+  const PC = { x: 1190, y: 64 }, SCR = 292; SPACE.pc = (t) => ({ x: PC.x, y: PC.y + 1100 * (1 - spring(t, 24.3, 1.3, 0.7)) + 8 * hit(t, 26, 3.2, 8), s: 1.2 });
+  const pc = el(`<div class="panel phone" style="width:480px;height:1120px;overflow:hidden"><i class="isl"></i><b class="clk">9:41</b><i class="bat"></i><div class="abs sc" style="left:0;top:0;width:480px;height:1120px">
+    <div class="card a" style="left:22px;top:92px;width:436px;height:346px;border-radius:30px"><span class="abs mut" style="left:28px;top:22px;font-size:19px;line-height:1.35">${TX.track[0]}<br>${TX.track[1]}</span><b class="abs" style="left:28px;top:84px;font-size:29px;letter-spacing:-.03em;white-space:nowrap">${TX.job}</b><span class="abs pill" style="left:28px;top:134px;font-size:19px;padding:5px 16px;background:#F0ECFF;color:#5B3FD6">${TX.inprog}</span><span class="abs" style="left:28px;top:182px;font-size:19px;line-height:1.35">${TX.est}<br><b style="font-weight:600">${TX.estd}</b></span><div class="abs num" style="left:28px;right:28px;top:252px;font-size:18px;display:flex;justify-content:space-between"><span class="mut">${TX.av}</span><b style="font-weight:600">${TX.of(4, 5)}</b></div><div class="abs" style="left:28px;top:288px;width:380px;height:18px;border-radius:99px;background:#EEF0F3;overflow:hidden"><i class="pb2" style="display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2A57FF,#6C8CFF)"></i></div></div>
+    <div class="card a" style="left:22px;top:452px;width:436px;height:${66 + 5 * 48}px;border-radius:30px"><b class="abs" style="left:28px;top:20px;font-size:22px;font-weight:600">${TX.av}</b>${TX.tasks.map((r, i) => `<div class="abs tk" style="left:28px;top:${64 + i * 48}px;font-size:20px;font-weight:500;display:flex;align-items:center;gap:14px;white-space:nowrap"><i style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;padding:6px;${i < 4 ? `background:${['#FA3E50', '#2A57FF', '#6A35F2', '#0FAE66'][i]}` : 'border:3px solid #8A93B2'}">${i < 4 ? CK : ''}</i>${r[0]}</div>`).join('')}</div>
+    <div class="card a" style="left:22px;top:772px;width:436px;height:238px;border-radius:30px"><b class="abs" style="left:28px;top:18px;font-size:22px;font-weight:600">${TX.photos}</b>
+      ${[0, 1].map((i) => `<div class="abs fo" style="left:${28 + i * 196}px;top:62px;width:184px;height:150px;border-radius:20px;overflow:hidden;background:${i ? '#DCE6FF' : '#FFE9C9'}">${i ? '<i class="abs" style="left:18px;top:18px;width:66px;height:76px;border-radius:8px;background:#2A57FF"></i><i class="abs" style="left:98px;top:18px;width:66px;height:76px;border-radius:8px;background:#5E82FF"></i><i class="abs" style="left:0;top:112px;width:184px;height:40px;background:#1B2559"></i>' : '<i class="abs" style="left:18px;top:14px;width:148px;height:48px;border-radius:8px;background:#C9772B"></i><i class="abs" style="left:18px;top:92px;width:70px;height:60px;border-radius:8px 8px 0 0;background:#E08A35"></i><i class="abs" style="left:96px;top:92px;width:70px;height:60px;border-radius:8px 8px 0 0;background:#E08A35"></i><i class="abs" style="left:10px;top:80px;width:164px;height:14px;border-radius:6px;background:#7A4316"></i>'}</div>`).join('')}</div></div><i class="abs" style="left:0;top:0;width:480px;height:80px;background:linear-gradient(#F4F7FE 78%,rgba(244,247,254,0))"></i><i class="isl"></i><b class="clk">9:41</b><i class="bat"></i></div>`);
+  const pa = [...pc.querySelectorAll('.a')], fo = [...pc.querySelectorAll('.fo')], tk = [...pc.querySelectorAll('.tk')];
+  FN.push((t) => { if (!show(pc, t > 24.25 && t < 30.7)) return; const p = SPACE.pc(t); tr(pc, p.x, p.y, p.s); pc.querySelector('.sc').style.transform = `translateY(${-SCR * spring(t, 27.25, 1.1, 0.8)}px)`; pa.forEach((n, i) => { const a = 26 + i * 0.25, s = spring(t, a, 2, 0.58); n.style.opacity = seg(t, a, a + 0.14); n.style.transform = `translateY(${50 * (1 - s)}px) scale(${0.9 + 0.1 * s})` }); pc.querySelector('.pb2').style.width = 80 * spring(t, 26.3, 1.3, 0.75) + '%'; tk.forEach((n, i) => { const s = spring(t, 26.4 + i * 0.09, 2.2, 0.55); n.style.opacity = seg(t, 26.4 + i * 0.09, 26.5 + i * 0.09); n.firstChild.style.transform = `scale(${s})` }); fo.forEach((n, i) => { n.style.transform = `scale(${spring(t, 27.5 + i * 0.5, 2.2, 0.5)})` }) });
+  const lk = el(`<div class="abs" style="left:0;top:0;height:92px;padding:0 40px 0 30px;border-radius:99px;background:#fff;box-shadow:0 20px 50px rgba(60,80,140,.18);display:flex;align-items:center;gap:18px;font-size:32px;font-weight:600;color:#2A57FF;white-space:nowrap"><i style="width:40px;height:40px;display:block">${ic(I.link, 2.2)}</i>${TX.link}</div>`), lw = lk.offsetWidth, LX = 134, LY = 780;
+  FN.push((t) => { if (!show(lk, t > 24.6 && t < 29.75)) return; tr(lk, LX, LY + 26 * hit(t, 25, 2.6, 6), spring(t, 24.6, 2.2, 0.55) * (1 - seg(t, 29.4, 29.7, E.in))) });
+  B.ambar.at(23.55, { sp: 'cd', x: 83, y: 276 + 4 * 126 + 63, w: 0, h: 0, op: 1, col: 'ambar', txt: '', z: 5, r: null }).to(24, { w: 74, h: 74 }, 'spring', { f: 2.2, z: 0.5 }).at(24.01, { sp: null, x: CX + 83, y: CY + 276 + 504 + 63 }).hop(25, { sp: null, x: LX + lw - 70, y: LY - 44, w: 92, h: 92 }, { H: 330 }).hop(26, { sp: 'pc', x: 240, y: 265, w: 90, h: 90 }, { H: 420 }).to(26.24, { w: 560, h: 560, op: 0 }, 'out');
+  ev(23.6, 'pop', 0.6, 900); ev(24.1, 'aire', 0.6, 700); ev(25, 'nota', 1, 500, 5); ev(26, 'nota', 1, 1570, 9); ev(26.02, 'brillo', 0.7, 1570); ev(27.25, 'aire', 0.35, 1500); ev(27.5, 'pop', 0.7, 1450); ev(28, 'pop', 0.8, 1700);
+
+  /* === 6 · El asistente recomienda (30–36, fondo noche) ========================================= */
+  const wipe = (n, t0, x0, y0, col, o) => B[n].to(t0, { x: x0, y: y0, w: 130, h: 130, r: null, txt: '', z: 90, sp: null }, 'hop', { H: o.H, sq: 0.2 }).to(t0 + 0.1, {}, 'lin').to(t0 + 0.72, { w: 2700, h: 2700, x: 960, y: 540, col }, 'ease', { cu: [0.25, 0.8] }).to(t0 + 0.74, {}, 'lin').to(t0 + 0.75, { op: 0, w: 2700 }, 'lin');
+  ['coral', 'azul', 'morado', 'verde'].forEach((n) => B[n].to(24.7, {}, 'lin').to(24.71, { op: 0 }, 'lin')); B.morado.at(29.12, { sp: 'pc', x: 66, y: 452 + 64 + 96 + 16 - SCR, w: 32, h: 32, r: 16, txt: '', op: 1, z: 90 }).to(29.3, { w: 70, h: 70, r: 35 }, 'out'); wipe('morado', 30, 960, 620, 'noche', { H: 300 }); ev(30, 'nota', 1, 960, 0); ev(30.1, 'onda', 1); ev(29.15, 'pop', 0.5, 1270);
+  const dk = el('<div class="abs" style="left:0;top:0;width:1920px;height:1080px;background:radial-gradient(circle at 72% 40%,#241468,#130A40 70%);z-index:20"></div>');
+  title(TX.s6, { x: 120, y: 330, size: LANG === 'en' ? 114 : 124, in: 30.6, out: 35.55, color: '#fff', parent: dk }); const dt = title([TX.s6c], { x: 120, y: LANG === 'en' ? 582 : 604, size: LANG === 'en' ? 114 : 124, in: 34.0, out: 35.55, color: '#B79BFF', parent: dk });
+  const ds = sub(TX.s6b, { x: 126, y: 622, in: 31.3, out: 33.6, color: '#A9A2D6' }); dk.appendChild(ds);
+  const PX = 960, PW = 850, GX = PX + 40, colW = (PW - 80) / 4;
+  const as = el(`<div class="abs" style="inset:0"><div class="abs pj" style="left:${PX}px;top:84px;width:${PW}px;height:196px;border-radius:44px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);color:#fff"><b class="abs" style="left:44px;top:36px;font-size:38px;letter-spacing:-.03em;line-height:1.2">${TX.noone}</b><span class="abs" style="left:44px;top:84px;font-size:25px;color:#B7B0E4">${TX.nocust}</span><span class="abs pill" style="left:44px;top:126px;font-size:24px;padding:5px 20px;background:rgba(143,176,255,.2);color:#B9CCFF">${TX.starts}</span><span class="abs" style="right:176px;top:58px;text-align:right;font-size:22px;color:#B7B0E4;line-height:1.5">${TX.resp}<br><b class="who" style="font-size:28px;color:#fff;font-weight:600"></b></span><i class="abs sl" style="right:40px;top:42px;width:112px;height:112px;border-radius:50%;border:4px dashed rgba(255,255,255,.45)"></i></div>
+    <div class="abs gr" style="left:0;top:0">${TX.days.map((d, i) => `<span class="abs" style="left:${GX + colW * i}px;top:320px;width:${colW}px;text-align:center;font-size:27px;font-weight:500;color:${i < 2 ? '#fff' : '#8F87C4'}">${d}</span>`).join('')}<i class="abs" style="left:${GX}px;top:364px;width:${colW * 2}px;height:470px;border-radius:34px;background:rgba(255,255,255,.06)"></i></div>
+    ${[['José Medina', 0, 3], ['Luis Rosa', 1, 3], ['Ana Vega', 3, 1]].map((r, i) => `<div class="abs rw" style="left:0;top:${388 + i * 152}px"><span class="abs" style="left:${GX + 122}px;top:0;font-size:26px;font-weight:500;color:#D6D0F7;white-space:nowrap">${r[0]}</span><i class="abs" style="left:${GX + 14}px;top:44px;width:${PW - 108}px;height:60px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)"></i><i class="abs bz" style="left:${GX + 14 + (r[1] ? colW * r[1] : 84)}px;top:52px;width:${(r[1] ? colW * r[2] : colW * 3 - 84) - (r[1] ? 36 : 12)}px;height:44px;border-radius:99px;background:linear-gradient(90deg,${['#2A57FF,#3A3BD0', '#FA3E50,#8C2C93', '#0FAE66,#1A7C84'][i]});opacity:.75;transform-origin:0 50%;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:600;color:#fff">${TX.busy}</i>${i === 2 ? `<i class="abs fr" style="left:${GX + 90}px;top:52px;width:${colW * 2 - 96}px;height:44px;border-radius:99px;border:3px solid #6FF0B2;transform-origin:0 50%"></i>` : ''}</div>`).join('')}
+    <div class="abs wy" style="left:${PX}px;top:868px;width:${PW}px;display:flex;gap:16px">${TX.why.map((w) => `<span class="pill" style="font-size:25px;padding:13px 26px 13px 20px;background:rgba(111,240,178,.16);color:#8FF5C4;display:flex;gap:12px;align-items:center"><i style="width:28px;height:28px;display:block">${CK}</i>${w}</span>`).join('')}</div>
+    <div class="abs ap" style="left:${PX + PW - 262}px;top:956px;width:262px;height:88px;border-radius:28px;background:#2A57FF;color:#fff;font-size:32px;font-weight:600;display:grid;place-items:center">${TX.ok}</div></div>`, dk);
+  const a$ = (s) => as.querySelector(s), aa = (s) => [...as.querySelectorAll(s)], ROW = (i) => 388 + i * 152 + 74, AX = GX + 14 + 38;
+  FN.push((t) => {
+    if (!show(dk, t > 30.7 && t < 40.75)) return; if (!show(as, t < 36.4)) return; const out = seg(t, 35.6, 36.1, E.in); as.style.transform = `translateX(${1050 * out}px)`;
+    const p = spring(t, 30.8, 1.8, 0.6); css(a$('.pj'), { transform: `translateY(${-320 * (1 - p)}px) scale(${1 + 0.04 * hit(t, 35, 3, 7)})` }); a$('.gr').style.opacity = seg(t, 31.1, 31.5);
+    aa('.rw').forEach((n, i) => { const a = 31.0 + i * 0.12, s = spring(t, a, 1.8, 0.62), no = i < 2 ? seg(t, 32.12 + i * 0.5, 32.4 + i * 0.5) : 0; n.style.opacity = seg(t, a, a + 0.2) * (1 - 0.55 * no); n.style.transform = `translateX(${240 * (1 - s) + (i < 2 ? 26 * hit(t, 32 + i * 0.5, 5, 7) : 0)}px)`; n.querySelector('.bz').style.transform = `scaleX(${spring(t, a + 0.2, 1.6, 0.7)})` });
+    css(a$('.fr'), { transform: `scaleX(${spring(t, 33, 1.7, 0.6)})`, opacity: seg(t, 33, 33.1) });
+    [...a$('.wy').children].forEach((n, i) => { const a = 33.25 + i * 0.25; n.style.opacity = seg(t, a, a + 0.1); n.style.transform = `translateY(${30 * (1 - spring(t, a, 2.2, 0.5))}px)` });
+    css(a$('.ap'), { opacity: seg(t, 33.7, 33.8), transform: `scale(${(0.6 + 0.4 * spring(t, 33.7, 2.2, 0.5)) * (1 - 0.1 * hit(t, 34, 2.6, 7))})`, background: t >= 34 ? '#0FAE66' : '#2A57FF' });
+    const as1 = t >= 35; a$('.who').textContent = as1 ? 'Ana Vega' : TX.unas; a$('.who').style.color = as1 ? '#8FF5C4' : '#8F87C4'; a$('.sl').style.opacity = 1 - seg(t, 34.95, 35.05);
+  });
+  SPACE.as = (t) => ({ x: 1050 * seg(t, 35.6, 36.1, E.in), y: 0, s: 1 });
+  [['a1', 'JM'], ['a2', 'LR'], ['a3', 'AV']].forEach(([n, l], i) => { B[n].at(31.05 + i * 0.12, { sp: 'as', x: 2050, y: ROW(i), w: 92, h: 92, txt: l, z: 60 }).to(31.75 + i * 0.12, { x: AX }, 'back'); if (i < 2) B[n].to(32 + i * 0.5, {}, 'lin').to(32.4 + i * 0.5, { w: 70, h: 70, op: 0.5 }, 'out'); else B[n].to(33, {}, 'lin').to(33.6, { w: 112, h: 112 }, 'spring', { f: 2.4, z: 0.42 }).to(34.1, {}, 'lin').hop(35, { x: PX + PW - 40 - 56, y: 84 + 98, w: 112, h: 112 }, { H: 260 }); B[n].to(36.1, {}, 'lin').to(36.11, { op: 0 }, 'lin') });
+  // El orbe del asistente recorre las filas y luego escribe el mensaje
+  B.orbe.at(30.72, { x: 700, y: 210, w: 0, h: 0, z: 58 }).to(31.3, { w: 104, h: 104 }, 'spring', { f: 2, z: 0.5 });
+  [[32, 0], [32.5, 1], [33, 2]].forEach(([t, i]) => B.orbe.hop(t, { x: AX + 118, y: ROW(i), w: 58, h: 58 }, { H: i ? 40 : 160 })); B.orbe.to(33.35, {}, 'lin').to(33.95, { x: 760, y: 216, w: 104, h: 104 }, 'ease').to(35.9, { y: 236 }, 'ease'); B.envia.at(33.3, { x: 1560, y: -130, w: 100, h: 100, z: 61 }).fall(34, { x: PX + PW - 131, y: 956 - 46, w: 92, h: 92 }, { sq: 0.22 }).hop(34.95, { x: 2060, y: 900 }, { H: 420, land: false });
+  ev(32, 'no', 0.8, 1100, 0); ev(32.5, 'no', 0.8, 1100, 1); ev(33, 'nota', 1, 1100, 7); ev(33.03, 'brillo', 0.8, 1100); ev(33.25, 'pop', 0.5, 1100); ev(33.5, 'pop', 0.6, 1400); ev(34, 'boton', 1, 1680); ev(35, 'nota', 1, 1700, 9); ev(35.02, 'tapon', 0.8, 1700);
+
+  /* === 7 · Y prepara tus cobros (36–40) ========================================================== */
+  title(TX.s7, { x: 120, y: 330, size: LANG === 'en' ? 108 : 124, in: 36.05, out: 39.55, color: '#fff', parent: dk }); dk.appendChild(sub(TX.s7b, { x: 126, y: 622, in: 36.7, out: 39.55, color: '#A9A2D6' }));
+  const mw = 800, ms = el(`<div class="panel" style="width:${mw}px;height:760px;border-radius:48px;box-shadow:0 50px 120px rgba(0,0,0,.4)"><b class="abs" style="left:48px;top:40px;font-size:36px;letter-spacing:-.03em">${TX.cust}</b><span class="abs pill" style="right:48px;top:46px;font-size:23px;padding:7px 22px;background:#FDECEA;color:#B42318">${TX.late}</span><span class="abs mut num" style="left:48px;top:96px;font-size:24px">${TX.meta}</span>
+    <div class="abs mb" style="left:40px;top:160px;width:${mw - 80}px;height:420px;border-radius:34px;background:#F7F9FE;box-shadow:inset 0 0 0 2px #E7EBF5;padding:34px 38px;font-size:31px;line-height:1.52;letter-spacing:-.01em"></div>
+    <div class="abs wa" style="left:40px;top:616px;width:470px;height:100px;border-radius:30px;background:#2A57FF;color:#fff;font-size:31px;font-weight:600;display:grid;place-items:center">${TX.wa}</div><div class="abs" style="left:530px;top:616px;width:230px;height:100px;border-radius:30px;box-shadow:inset 0 0 0 2px #E1E6F2;font-size:31px;font-weight:500;display:grid;place-items:center">${TX.edit}</div></div>`, dk);
+  const mb = ms.querySelector('.mb'), L1 = TX.msg.length, L2 = L1 + 1 + TX.url.length, full = TX.msg + ' ' + TX.url + ' ' + TX.msg2; mb.innerHTML = [...full].map((c, i) => `<span${i > L1 && i < L2 ? ' style="color:#2A57FF"' : ''}>${c}</span>${i === L2 ? '<br>' : ''}`).join(''); const ch = [...mb.children]; const MX = 1000, MY = 150;
+  const caret = ch.map((c) => [c.offsetLeft + c.offsetWidth + mb.offsetLeft, c.offsetTop + 24 + mb.offsetTop]);
+  SPACE.ms = (t) => ({ x: MX, y: MY + 1000 * (1 - spring(t, 36.1, 1.4, 0.7)) + 9 * hit(t, 39, 3, 8), s: 1 });
+  const K0 = 36.75, K1 = 38.55, typed = (t) => Math.floor(ch.length * seg(t, K0, K1));
+  FN.push((t) => { if (!show(ms, t > 36.05 && t < 40.75)) return; const p = SPACE.ms(t), n = typed(t); tr(ms, p.x, p.y); ch.forEach((c, i) => { c.style.opacity = i < n ? 1 : 0 }); css(ms.querySelector('.wa'), { transform: `scale(${1 - 0.09 * hit(t, 39, 2.6, 7)})`, background: t >= 39 ? '#0FAE66' : '#2A57FF' }) });
+  B.orbe.to(36.7, { sp: 'ms', x: caret[0][0], y: caret[0][1] + 6, w: 46, h: 46 }, 'ease').to(K1, {}, 'lin');
+  { const base = B.orbe.raw.bind(B.orbe); B.orbe.raw = (t) => { const m = base(t); if (m && t >= 36.7 && t < 38.6) { const p = SPACE.ms(t), f = ch.length * seg(t, K0, K1), i = Math.min(ch.length - 1, Math.floor(f)), [cx1, cy1] = caret[i]; m.x = p.x + cx1 + 26; m.y = p.y + cy1 - 4 + Math.abs(Math.sin(f * 0.9)) * -9 } return m } }
+  B.orbe.at(38.6, { sp: 'ms', x: caret.at(-1)[0] + 26, y: caret.at(-1)[1] - 4, w: 46, h: 46 }).to(39.1, { w: 0, h: 0 }, 'inback');
+  for (let k = 0; k < 24; k++) ev(K0 + (K1 - K0) * (k / 24), 'tecla', 0.35 + 0.2 * (k % 3), 1300, k);
+  B.envia.at(38.3, { sp: null, x: 1750, y: -130, w: 110, h: 110, z: 60 }).fall(39, { sp: 'ms', x: 275, y: 616 - 44, w: 100, h: 100 }, { sq: 0.22 }); wipe('envia', 40, 960, 600, 'claro', { H: 420 }); ev(39, 'boton', 1, 1270); ev(39.1, 'aire', 0.5, 1200); ev(40, 'nota', 1, 960, 0); ev(40.1, 'onda', 1);
+
+  /* === 8 · Cobra como quieras (40–46) ============================================================ */
+  title([TX.s8], { x: 960, y: 92, size: 136, in: 40.5, out: 45.5, center: true }).style.zIndex = 55; sub([TX.s8b], { x: 960, y: 262, size: 42, in: 41.4, out: 45.5, center: true });
+  const WT = [41, 41.5, 42], TW = 340, ways = TX.ways.map((w, i) => el(`<div class="abs" style="left:0;top:0;width:${TW}px;height:${TW}px"><div class="abs" style="inset:0;border-radius:88px;background:linear-gradient(160deg,${[COL.azul, COL.ambar, COL.morado][i].join(',')});box-shadow:0 30px 60px ${['rgba(42,87,255,.28)', 'rgba(255,154,10,.28)', 'rgba(106,53,242,.28)'][i]};display:grid;place-items:center;color:rgba(255,255,255,.92)"><i style="width:160px;height:160px;display:block">${ic(I[['card', 'phone', 'dollar'][i]], 1.7)}</i></div><b class="abs" style="left:-40px;right:-40px;top:${TW + 26}px;text-align:center;font-size:38px;font-weight:600;letter-spacing:-.02em">${w}</b></div>`));
+  const WX = (i) => 960 + (i - 1) * 440, WY = 500;
+  FN.push((t) => ways.forEach((n, i) => { if (!show(n, t > 40.7 && t < 43.2)) return; const a = 40.72 + i * 0.09, s = spring(t, a, 1.7, 0.6), q = seg(t, 42.45 + (2 - i) * 0.05, 42.8 + (2 - i) * 0.05, E.in), h = hit(t, WT[i], 2.8, 6); n.style.transform = `translate(${WX(i) - TW / 2}px,${WY + 700 * (1 - s) + 34 * h + 760 * q}px) scale(${1 + 0.05 * h},${1 - 0.09 * h})` }));
+  const IW = 940, IX = 960 - IW / 2, IY = 410, iv = el(`<div class="panel" style="width:${IW}px;height:480px;border-radius:56px"><div class="abs" style="left:60px;top:50px"><b style="display:block;font-size:42px;letter-spacing:-.03em;line-height:1.2">${TX.inv}</b><span class="mut" style="font-size:29px">${TX.cust} · ${TX.job}</span></div><span class="abs mut" style="left:60px;top:206px;font-size:32px">${TX.bal}</span><b class="abs num bl" style="left:60px;top:244px;font-size:120px;letter-spacing:-.045em;line-height:1.1"></b><span class="abs ok" style="left:60px;top:394px;font-size:35px;font-weight:600;color:#0A8F52">${TX.paid}</span></div>`);
+  SPACE.iv = (t) => ({ x: IX, y: IY + 900 * (1 - spring(t, 42.55, 1.7, 0.66)) + 16 * hit(t, 43, 3, 7) + 1000 * seg(t, 45.5, 45.95, E.in), s: 1 });
+  FN.push((t) => { if (!show(iv, t > 42.5 && t < 46)) return; const p = SPACE.iv(t); tr(iv, p.x, p.y); const bl = iv.querySelector('.bl'), u = seg(t, 43.02, 43.6, E.out); bl.textContent = money(3510.02 * (1 - u)); bl.style.color = u > 0.98 ? '#0A8F52' : '#1B2559'; const o = iv.querySelector('.ok'); o.style.opacity = seg(t, 43.5, 43.6); o.style.transform = `translateY(${24 * (1 - spring(t, 43.5, 2.2, 0.5))}px)` });
+  B.paga.at(40.35, { x: -160, y: 520, w: 130, h: 130, z: 40 }).hop(41, { x: WX(0), y: WY - 65 + 4 }, { H: 130 }); [41.5, 42].forEach((t, i) => B.paga.hop(t, { x: WX(i + 1) }, { H: 150 })); B.paga.hop(43, { sp: 'iv', x: IW - 168, y: 270, w: 130, h: 130 }, { H: 430, sq: 0.24 }).to(43.6, { w: 210, h: 210, txt: CK }, 'spring', { f: 2.2, z: 0.45 }).to(46, {}, 'lin').to(46.01, { op: 0 }, 'lin');
+  WT.forEach((t, i) => ev(t, 'nota', 1, WX(i), [2, 4, 7][i])); ev(43, 'nota', 1, 1220, 9); ev(43, 'caja', 1, 1220); ev(45.5, 'aire', 0.6);
+  let s2 = 5; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 34; i++) { const a = -Math.PI * (0.08 + 0.84 * r2()), v = 900 + 1500 * r2(), d = 16 + 34 * r2() * r2(), m = new Ball('c' + i, cols[i % 5]); layer.appendChild(m.el); ALL.push(m); const ox = IX + IW - 168, oy = IY + 270; m.fn = (t) => { const x = t - 43.01; if (x < 0 || x > 1.6) return null; const k = 1 - 0.25 * x, y = oy + Math.sin(a) * v * x + 0.5 * 3300 * x * x; return y > 1150 ? null : { x: ox + Math.cos(a) * v * x * k * 0.8, y, w: d, h: d, r: null, op: 1, z: 30, col: m.col, txt: '', txtOp: 1, S: 0 } } }
+
+  /* === 9 · Tus números, claros (46–50) =========================================================== */
+  title(TX.s9, { x: 130, y: 370, size: 118, in: 45.72, out: 49.75 }); sub(TX.s9b, { x: 138, y: 646, in: 46.5, out: 49.75 });
+  const BX = (i) => 1050 + i * 172, BASE = 900, BH = [250, 190, 330, 500, 640], BT = [46.5, 46.75, 47, 47.25, 47.5], BW = 124;
+  const chr = el(`<div class="abs" style="left:0;top:0"><i class="abs ln" style="left:960px;top:${BASE + 14}px;width:850px;height:4px;border-radius:4px;background:#D9DEEA;transform-origin:0 50%"></i>${TX.months.map((m, i) => `<span class="abs mo" style="left:${BX(i) - 80}px;top:${BASE + 34}px;width:160px;text-align:center;font-size:28px;font-weight:500;color:#5A6280">${m}</span>`).join('')}<div class="abs sa" style="left:976px;top:170px"><span style="font-size:32px;font-weight:500;color:#5A6280">${TX.sales}</span><b class="num" style="display:block;font-size:84px;letter-spacing:-.045em;line-height:1.05;white-space:nowrap"></b></div></div>`);
+  FN.push((t) => { if (!show(chr, t > 46 && t < 50.4)) return; const q = seg(t, 49.75, 50.05, E.in); chr.querySelector('.ln').style.transform = `scaleX(${seg(t, 46.05, 46.5, E.out) * (1 - q)})`; [...chr.querySelectorAll('.mo')].forEach((n, i) => { n.style.opacity = seg(t, BT[i], BT[i] + 0.2) * (1 - q) }); const s = chr.querySelector('.sa'); s.style.opacity = seg(t, 46.6, 46.8) * (1 - q); s.style.transform = `translateY(${30 * (1 - spring(t, 46.6, 2, 0.6)) - 40 * q}px)`; s.lastChild.textContent = money(118900 * seg(t, 46.8, 48.3, E.out)) });
+  // Logotipo: medidas del icono (512 px): barras de 74 con base en 400
+  const LS = 232, k = LS / 512, wm = el(`<div class="word" style="font-size:168px;top:0;left:0;letter-spacing:-.05em">BizControl</div>`), wmW = wm.offsetWidth, gapL = 46, L0 = 960 - (LS + gapL + wmW) / 2, LYY = 330;
+  const sq = el(`<div class="abs" style="left:${L0}px;top:${LYY}px;width:${LS}px;height:${LS}px;border-radius:${LS * 0.225}px;background:#11253B"></div>`);
+  const clip = el(`<div class="abs" style="left:${L0 + LS + gapL - 10}px;top:${LYY - 30}px;width:${wmW + 40}px;height:300px;overflow:hidden"></div>`); clip.appendChild(wm); wm.style.top = 30 + (LS - 168) / 2 + 'px';
+  BT.forEach((a, i) => { const b = B['b' + i]; b.at(a - 0.55, { x: BX(i) + (i % 2 ? 120 : -140), y: -130, w: BW, h: BW, z: 20 + i }).fall(a, { x: BX(i), y: BASE - BW / 2 }).to(a + 0.06, {}, 'lin').to(a + 0.75, { h: BH[i], y: BASE - BH[i] / 2 }, 'spring', { f: 1.8, z: 0.5 }); ev(a, 'nota', 0.9, BX(i), [0, 2, 4, 5, 7][i]); ev(a + 0.08, 'sube', 0.6, BX(i), i);
+    if (i < 2) b.to(49.7, {}, 'lin').to(50, { h: BW, y: BASE - BW / 2 }, 'ease').to(50.55, { x: BX(i) - 260, y: 1250 }, 'fall', { land: false });
+    else { const g = [[102, 256], [212, 169], [321, 72]][i - 2]; b.to(50, {}, 'lin').to(50.85, { x: L0 + (g[0] + 37) * k, y: LYY + ((g[1] + 400) / 2) * k, w: 74 * k, h: (400 - g[1]) * k, r: 16 * k, col: i === 4 ? 'logo2' : 'logo1' }, 'ease', { cu: [0.35, 1] }) } });
+  FN.push((t) => { if (show(sq, t > 50.45)) { const s = spring(t, 50.5, 1.9, 0.6); sq.style.transform = `scale(${s})` } if (show(clip, t > 50.95)) { const s = seg(t, 51, 51.6, E.expo); wm.style.transform = `translateX(${-(wmW + 60) * (1 - s)}px)` } });
+
+  /* === 10 · Cierre (50–56) ======================================================================= */
+  const ln = el(`<div class="title" style="left:960px;top:640px;transform:translateX(-50%);font-size:84px;letter-spacing:-.04em"><span>${TX.end[0]}</span>&nbsp;<span style="color:#2A57FF">${TX.end[1]}</span><span class="dot" style="width:22px"></span></div>`);
+  const lsp = [...ln.children], fr = el(`<div class="abs" style="left:0;top:790px;width:1920px;text-align:center;font-size:42px;font-weight:600;letter-spacing:-.02em;color:#0A8F52">${TX.free}</div>`), fi = el(`<div class="abs" style="left:0;top:1000px;width:1920px;text-align:center;font-size:23px;color:#767E99">${TX.fine}</div>`);
+  const en = lsp[1], DX = ln.offsetLeft - ln.offsetWidth / 2 + en.offsetLeft + en.offsetWidth + 15, DY = 640 + 84 * 0.8;
+  FN.push((t) => { show(ln, t > 51.9); lsp.forEach((n, i) => { const a = 52 + i * 0.5, s = spring(t, a, 2, 0.58); n.style.opacity = seg(t, a, a + 0.14); n.style.transform = `translateY(${44 * (1 - s)}px)` }); if (show(fr, t > 53.4)) { fr.style.opacity = seg(t, 53.5, 53.9); fr.style.transform = `translateY(${24 * (1 - seg(t, 53.5, 54.1, E.out))}px)` } fi.style.opacity = seg(t, 53.9, 54.4) });
+  B.punto.at(51.45, { x: 2020, y: 420, w: 60, h: 60, z: 30 }).hop(52, { x: 1560, y: DY - 6, w: 44, h: 44 }, { H: 60 }).hop(52.5, { x: lerp(1560, DX, 0.6), y: DY - 2, w: 30, h: 30 }, { H: 170 }).hop(53, { x: DX, y: DY, w: 20, h: 20, col: 'ambar' }, { H: 120 });
+  ev(50, 'aire', 0.8); ev(50.85, 'acorde', 1); ev(52, 'nota', 0.8, 1560, 4); ev(52.5, 'nota', 0.8, 1300, 7); ev(53, 'nota', 1, DX, 9); ev(53.02, 'brillo', 0.6, DX);
+  EV.sort((a, b) => a.t - b.t);
+}
+const ALL = Object.values(B);
+window.render = (t) => { for (const f of FN) f(t); drawTitles(t); for (const b of ALL) b.draw(t) };
+window.ready = (async () => {
+  await Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(`${w} 40px Poppins`))); await document.fonts.ready;
+  Object.values(B).forEach((b) => layer.appendChild(b.el)); build(); $.appendChild(layer); window.EVENTS = EV; window.DUR = DUR; window.render(0);
+  const P = new URLSearchParams(location.search), fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $.style.transform = `scale(${s})` };
+  if (P.has('t')) { fit(); window.render(+P.get('t')) }
+  if (P.has('play')) { fit(); addEventListener('resize', fit); const a = new Audio('musica.m4a'); a.play().catch(() => {}); const t0 = performance.now(); (function loop() { const t = a.currentTime > 0 ? a.currentTime : (performance.now() - t0) / 1000; window.render(Math.min(t, DUR)); if (t < DUR) requestAnimationFrame(loop) })() }
+})();
+</script>
+</body>
+</html>
